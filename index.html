@@ -261,7 +261,7 @@ const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('הועת�
 const tog=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
 
 const A={
-  retry:loadShop,shop(){S.view='shop';S.err='';render(1)},open(id){S.cur=id;S.gk=0;S.view='item';S.err='';render(1)},slide(k){const g=$('#gal');S.gk=+k;g?.children[k]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'})},cart(){S.view='cart';S.err='';render(1)},
+  retry:loadShop,shop(){if(S.inApp&&location.hash)history.back();else go('')},open(id){S.gk=0;go('p-'+id)},slide(k){const g=$('#gal');S.gk=+k;g?.children[k]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'})},cart(){go('cart')},
   color(a){const k=a.indexOf('|');S.sel[a.slice(0,k)].color=a.slice(k+1);render()},
   size(a){const k=a.indexOf('|'),x=S.sel[a.slice(0,k)];x.size=a.slice(k+1);x.err='';render()},
   qty(a){const[i,d]=a.split('|'),x=S.sel[i];x.qty=Math.min(50,Math.max(1,x.qty+ +d));render()},
@@ -270,7 +270,7 @@ const A={
   line(a){const[k,d]=a.split('|').map(Number),l=S.cart[k];l.qty=Math.min(50,l.qty+d);if(l.qty<1)S.cart.splice(k,1);saveCart();render()},
   copy,
   claim(){run(async()=>{S.order=await call('claim',{token:S.order.token});scrollTo(0,0)})},
-  openOrder(t){run(async()=>{try{S.order=await call('mine',{token:t});S.view='pay';scrollTo(0,0)}catch(e){toast(e.message);if(e.message==='ההזמנה לא נמצאה')LS.set('mine',LS.get('mine',[]).filter(m=>m.token!==t))}})},
+  openOrder(t){run(async()=>{try{S.order=await call('mine',{token:t});go('pay')}catch(e){toast(e.message);if(e.message==='ההזמנה לא נמצאה')LS.set('mine',LS.get('mine',[]).filter(m=>m.token!==t))}})},
   reload:loadAdm,tab(k){S.tab=k;S.err='';S.ed=S.set=null;S.del='';render(1)},fil(k){S.fil=k;S.q='';S.del='';render()},ask(a){S.del=a;render()},
   async st(a){const[id,st]=a.split('|'),o=S.adm.orders.find(x=>x.id===+id),old=o.status;o.status=st;render();toast(st==='paid'?'סומן כשולם':'סומן כלא שולם');try{await adm('status',{id:+id,status:st})}catch(e){o.status=old;toast('לא נשמר: '+e.message);if(isAdm())render()}},
   delOrder(id){run(async()=>{await adm('delOrder',{id:+id});S.adm.orders=S.adm.orders.filter(o=>o.id!==+id);S.del='';toast('ההזמנה נמחקה')}).then(()=>S.err&&toast(S.err))},
@@ -316,8 +316,11 @@ app.addEventListener('submit',e=>{e.preventDefault();
   if(e.target.id==='login'){const password=$('#pw').value;return run(async()=>{LS.set('session',(await call('login',{password})).session);S.adm=await adm('admin')})}
   run(async()=>{const w=S.who;if(w.name.trim().length<2)throw new Error('חסר שם מלא');if(!/^(0|972)\d{8,9}$/.test(w.phone.replace(/\D/g,'')))throw new Error('מספר הטלפון לא תקין');
     let rid=LS.get('rid','');if(!rid){rid=uid();LS.set('rid',rid)}
-    const o=await call('order',{rid,...w,lines:S.cart,total:sum()});LS.set('mine',[...LS.get('mine',[]),{id:o.id,token:o.token}]);S.order=o;S.cart=[];saveCart();w.note='';LS.set('who',w);S.view='pay';scrollTo(0,0)})});
-function route(){S.err='';if(isAdm()){render(1);loadAdm()}else{S.view='shop';render(1);loadShop()}}
+    const o=await call('order',{rid,...w,lines:S.cart,total:sum()});LS.set('mine',[...LS.get('mine',[]),{id:o.id,token:o.token}]);S.order=o;S.cart=[];saveCart();w.note='';LS.set('who',w);location.replace('#pay')})});
+function go(h){S.inApp=true;if(location.hash.slice(1)===h)route();else location.hash=h}
+function route(){S.err='';const h=location.hash.slice(1);if(h==='admin'){render(1);return loadAdm()}
+  if(h.startsWith('p-')){S.cur=h.slice(2);S.view='item'}else if(h==='cart')S.view='cart';else if(h==='pay'&&S.order)S.view='pay';else S.view='shop';
+  if(S.shop)render(1);else{render(1);loadShop()}}
 addEventListener('hashchange',route);route();
 }
 </script>
