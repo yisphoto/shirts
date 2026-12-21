@@ -189,7 +189,7 @@ function payView(){
 }
 
 /* admin */
-function loginView(){return `<div class="w pad"><form id="login" class="g"><h1>ניהול</h1>${DEMO?'<p>בהדגמה הסיסמה היא 1234.</p>':''}${inp('pw','סיסמה','','type="password" autocomplete="current-password"')}${err()}<button class="b full" ${S.busy?'disabled':''}>${S.busy?'מתחבר…':'כניסה'}</button><a href="#" class="soft">חזרה לדף ההזמנה</a></form></div>`}
+function loginView(){return `<div class="w pad"><form id="login" class="g"><h1>ניהול</h1>${DEMO?'<p>בהדגמה הסיסמה היא 1234.</p>':''}<label class="f">סיסמה<span class="row" style="flex-wrap:nowrap"><input id="pw" class="inp" type="password" autocomplete="current-password"><button type="button" class="b o s" id="pwshow" style="flex:none">הצגה</button></span></label>${err()}<button class="b full" ${S.busy?'disabled':''}>${S.busy?'מתחבר…':'כניסה'}</button><a href="#" class="soft">חזרה לדף ההזמנה</a></form></div>`}
 function adminView(){
   if(!LS.get('session',''))return loginView();
   if(!S.adm)return `<div class="w pad g">${S.err?err()+btn('reload','לנסות שוב'):'<p>טוען הזמנות…</p>'}</div>`;
@@ -286,7 +286,7 @@ const A={
   side(a){const k=a.lastIndexOf('|');S.sel[a.slice(0,k)].back=a.slice(k+1)==='1';render()},noLogo(){setLogo({...S.adm.logo,img:''})},saveSet(){run(async()=>{S.adm.settings=await adm('saveSettings',{settings:S.set});S.set=S.shop=null;toast('ההגדרות נשמרו')})},
   logout(){adm('logout').catch(()=>{});LS.set('session','');S.adm=null;S.tab='orders';render(1)}
 };
-app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled)A[b.dataset.act](b.dataset.arg)});
+app.addEventListener('click',e=>{if(e.target.id==='pwshow'){const p=$('#pw'),v=p.type==='password';p.type=v?'text':'password';e.target.textContent=v?'הסתרה':'הצגה';return}const b=e.target.closest('[data-act]');if(b&&!b.disabled)A[b.dataset.act](b.dataset.arg)});
 app.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.who){S.who[d.who]=t.value;LS.set('who',S.who)}else if(d.ed)S.ed[d.ed]=t.value;else if(d.set)S.set[d.set]=t.value;else if(t.id==='q'){S.q=t.value;$('#list').innerHTML=ordList()}});
 function setLogo(l){run(async()=>{S.adm.logo=await adm('saveLogo',l);S.shop=null;toast('הלוגו נשמר')})}
 async function png(file){
