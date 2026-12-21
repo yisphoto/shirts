@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>הזמנת חולצות</title>
+<meta name="claude:search" content="Hebrew group clothing order site for phones. A list of garments from the supplier; tapping one opens a product page with real product photos recoloured to the chosen colour, a sideways colour row, size buttons and a swipe gallery from front, side and back, with the group logo on the chest and back. Payment step by Bit and an organiser area for orders, items and logo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17150f);--ink:light-dark(#1b1a17,#f6f1e2);--soft:light-dark(#5f5b50,#b9b19c);--line:light-dark(#dcd8cc,#3d392e);--field:light-dark(#ffcf33,#5a4500);--blue:light-dark(#2039cf,#a9b6ff);--on:light-dark(#fff,#12163a);--panel:light-dark(#f5f3ec,#232017);--red:light-dark(#b3201b,#ff9c94);--ok:light-dark(#0b6b45,#7fdcb0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:Karantina,Rubik,sans-serif;font-weight:700;line-height:1;margin:0}h1{font-size:clamp(48px,14vw,76px)}h2{font-size:38px}h3{margin:0;font-size:18px}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.g>.b:not(.full){justify-self:start}.w{max-width:620px;margin:auto;padding-inline:16px}.soft{color:var(--soft);font-size:15px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}.g{display:grid;gap:14px}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 20px;border:2px solid var(--blue);border-radius:10px;background:var(--blue);color:var(--on);font-weight:700;text-decoration:none}
+.b.o{background:none;color:var(--blue)}.b.s{min-height:44px;padding:6px 14px;font-size:15px}.b.r{background:none;border-color:transparent;color:var(--red)}.b.full{width:100%}.b:disabled{opacity:.5}
+label.f{display:grid;gap:5px;font-weight:500}label.f input,label.f textarea,label.f select,.inp{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--soft);border-radius:10px;background:var(--bg);font-size:16px;font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{min-width:48px;min-height:44px;padding:6px 12px;border:1.5px solid var(--soft);border-radius:10px;background:none}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sw{display:flex;align-items:center;gap:8px;padding-inline:8px 12px}.sw i{width:26px;height:26px;border-radius:50%;border:1.5px solid #8888;flex:none}
+.err{color:var(--red);font-weight:500}.err:empty{display:none}
+#toast{position:fixed;inset-inline:16px;bottom:88px;max-width:480px;margin:auto;padding:12px 16px;border-radius:10px;background:var(--ink);color:var(--bg);z-index:9;text-align:center}#toast:empty{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.demo{background:var(--ink);color:var(--bg);font-size:14px;text-align:center;padding:7px 16px}
+header.top{background:var(--field);padding-block:26px 22px}
+.stage{position:relative;background:var(--field);display:grid;grid-template-rows:minmax(0,1fr);overflow:hidden;place-items:center;height:min(76vw,340px)}.stage svg,.stage img{width:100%;height:100%;object-fit:contain;padding:8px}
+.item{padding-block:18px 36px}.list{padding-block:6px 30px}.card{display:flex;gap:14px;align-items:center;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:start;font-size:17px}
+.cth{width:108px;height:108px;flex:none;border-radius:14px;background:var(--field);display:grid;overflow:hidden}.cth svg,.cth img{width:100%;height:100%;object-fit:contain}.cp{font:700 28px/1 Karantina,Rubik,sans-serif}
+.dots{display:flex;gap:4px;align-items:center}.dots i{width:14px;height:14px;border-radius:50%;border:1px solid #8886}.dots small{font-size:13px;color:var(--soft)}
+.back{padding-block:10px}.hs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:-16px;padding:2px 16px 8px;scrollbar-width:none}.hs>*{flex:none;scroll-snap-align:start}
+.tile{width:78px;padding:4px 4px 6px;border:2px solid transparent;border-radius:12px;background:var(--panel);display:grid;gap:2px;font-size:13px;line-height:1.2}.tile[aria-pressed=true]{border-color:var(--ink)}.mini{height:62px;display:grid}.mini svg{width:100%;height:100%}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;direction:ltr;scrollbar-width:none;place-items:stretch}.slide{flex:0 0 100%;scroll-snap-align:start;display:grid;place-items:center}.slide canvas{width:min(100%,340px);height:auto;aspect-ratio:1;transition:transform .2s}
+.cth canvas,.mini canvas,.th canvas{width:100%;height:100%}.dots2{display:flex;gap:6px}.dots2 button{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink);background:none;padding:0}.dots2 [aria-pressed=true]{background:var(--ink)}
+.flip{background:var(--field);padding:0 16px 14px;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}.flip .chip{background:var(--bg);min-height:40px}.flip .chip[aria-pressed=true]{background:var(--ink)}
+.price{font:700 38px/1 Karantina,Rubik,sans-serif;white-space:nowrap;flex:none}
+.step{display:flex;align-items:center;border:1.5px solid var(--soft);border-radius:10px}.step button{width:46px;height:46px;border:0;background:none;font-size:22px}.step b{min-width:28px;text-align:center}
+.bar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-block:10px;z-index:5}
+.li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-block:12px;border-bottom:1px solid var(--line)}
+.big{font:700 72px/1 Karantina,Rubik,sans-serif}.pad{padding-block:26px 40px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}.tabs button{min-height:52px;border:0;border-bottom:4px solid transparent;background:none;padding:4px}.tabs [aria-pressed=true]{font-weight:700;border-color:var(--blue)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stats button{border:0;border-radius:12px;background:var(--panel);padding:12px 6px;text-align:center}.stats b{display:block;font:700 46px/1 Karantina,Rubik,sans-serif}.stats [aria-pressed=true]{background:var(--field)}
+.ord{padding-block:16px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.th{width:64px;height:64px;border-radius:10px;background:var(--field);flex:none;object-fit:contain}
+table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:9px 4px;border-bottom:1px solid var(--line)}td:last-child{font-weight:700}
+</style>
+<div id="app"><div class="w pad">טוען…</div></div>
+<div id="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nis=n=>Number(n).toLocaleString('he-IL',{maximumFractionDigits:2})+' ₪';
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+const mem={},LS={get(k,d){try{const v=localStorage.getItem('shirts.'+k);return v==null?(k in mem?mem[k]:d):JSON.parse(v)}catch{return k in mem?mem[k]:d}},set(k,v){mem[k]=v;try{localStorage.setItem('shirts.'+k,JSON.stringify(v))}catch{}}};
+const DEMO=!API;
+const COLORS=[["לבן", "#ffffff"], ["שחור", "#141414"], ["אפור אמריקאי", "#b2b2b2"], ["כחול ים", "#1d11ed"], ["בורדו", "#8d3649"], ["ירוק בנטון", "#347a44"], ["סגול כהה", "#3a0176"], ["אדום", "#f00001"], ["כחול כהה", "#01004c"], ["ירוק כהה", "#004101"], ["טורקיז", "#247bb1"], ["כתום", "#f77618"], ["צהוב", "#f0dd1f"], ["לילך", "#a699c7"], ["סגול חציל", "#81007f"], ["ורוד בהיר", "#ffacd6"], ["תכלת", "#b1d6e8"], ["ירוק זית", "#6e6d37"], ["אופוויט", "#fbf8d5"], ["ורוד זועק", "#ff0080"], ["חום", "#743f2f"], ["מגב לוטר", "#979677"], ["צהוב בננה", "#fcfdaf"], ["ירוק תפוח", "#c5e76c"], ["בז", "#e7c28d"], ["אפור בטון", "#918d8c"], ["אפור כהה אמריקאי", "#6c6c67"], ["חום כאמל", "#c78934"], ["אפור בהיר", "#a9a7a8"], ["צהוב זוהר", "#f4fe49"], ["ורוד זוהר", "#fd70ba"], ["ירוק זוהר", "#54ee3e"], ["חום בהיר", "#a15a19"], ["ירוק זית בהיר", "#9a9a62"], ["אבן בהיר", "#d8d0c0"]];
+const SIZES=['XS','S','M','L','XL','EE','XXL','XXXL','4XL'];
+const SCALE={XS:.86,S:.89,M:.93,L:.97,XL:1,EE:1.02,XXL:1.05,XXXL:1.09,'4XL':1.12};
+const KINDS={tee:'חולצה קצרה',long:'שרוול ארוך',crew:'סווטשירט',tank:'גופייה',hoodie:"קפוצ'ון",zip:"קפוצ'ון רוכסן",fleece:'פליז',shorts:'מכנס קצר',tights:'מכנס עם טייץ',pants:'מכנס ארוך'};
+const ST={pending:'לא שילמו',claimed:'לאישור',paid:'שילמו'};
+
+/* demo data */
+const pick=(...n)=>COLORS.filter(c=>n.includes(c[0])).map(c=>({n:c[0],h:c[1]}));
+function demoStore(){
+  const d=LS.get('demo4',null)||{next:104,settings:{title:'הזמנת חולצות',intro:'בוחרים בגד, צבע ומידה, ומשלמים בביט.',payLink:'',payPhone:'050-555-0100',open:true,deadline:''},
+    items:[],
+    orders:[[101,'דוגמה א','0505550101','paid',[['x','חולצת טריקו קצרה 160 גרם','שחור','L',2,22]]],[102,'דוגמה ב','0505550102','claimed',[['y',"קפוצ'ון פרימיום עם כובע וכיס",'אפור אמריקאי','M',1,57]]],[103,'דוגמה ג','0505550103','pending',[['x','חולצת טריקו קצרה 160 גרם','אדום','S',1,22],['z','מכנס טרנינג ארוך','שחור','M',1,50]]]].map(([id,name,phone,status,l])=>{const lines=l.map(([item,name,color,size,qty,price])=>({item,name,color,size,qty,price}));return{id,rid:'demo'+id,token:'demo'+id,at:new Date().toISOString(),name,phone,note:'',status,lines,total:lines.reduce((t,x)=>t+x.qty*x.price,0)}})};
+  const save=()=>{try{LS.set('demo4',d)}catch{}},put=(a,o)=>{const k=a.findIndex(x=>x.id===o.id);k<0?a.push(o):a[k]=o;save()},cp=x=>JSON.parse(JSON.stringify(x));
+  const now=new Date();
+  return{flag:k=>!!d['f_'+k],setFlag:k=>{d['f_'+k]=1;save()},logo:()=>cp(d.logo||{img:'',pos:'center'}),setLogo:l=>{d.logo=l;save()},settings:()=>cp(d.settings),setSettings:o=>{d.settings=o;save()},items:()=>cp(d.items),putItem:(i,p)=>{(d.pics??={})[i.id]=p;put(d.items,i)},pics:id=>cp(d.pics?.[id]||{}),delItem:id=>{delete d.pics?.[id];d.items=d.items.filter(i=>i.id!==id);save()},orders:()=>cp(d.orders),putOrder:o=>put(d.orders,o),delOrder:id=>{d.orders=d.orders.filter(o=>o.id!==id);save()},nextId:()=>{const n=d.next++;save();return n},uuid:uid,now:()=>new Date().toISOString(),today:()=>[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-'),checkPassword:p=>p==='1234',newSession:()=>'demo',validSession:s=>s==='demo',dropSession(){}};
+}
+async function call(a,q={}){
+  const body={a,...q};
+  if(DEMO){try{return core(demoStore(),body)}catch(e){throw new Error(e.message.replace('USER:',''))}}
+  let r;
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),45000);
+  try{r=await(await fetch(API,{method:'POST',body:JSON.stringify(body),signal:ctl.signal})).json()}catch{throw new Error('אין חיבור לשרת. בדקו את האינטרנט ונסו שוב')}finally{clearTimeout(t)}
+  if(!r.ok)throw new Error(r.error);
+  return r.data;
+}
+const adm=async(a,q={})=>{try{return await call(a,{...q,session:LS.get('session','')})}catch(e){if(e.message==='צריך להתחבר מחדש'){LS.set('session','');S.adm=null;S.err='';render()}throw e}};
+
+/* state */
+const S={shop:null,pics:{},view:'shop',cart:LS.get('cart',[]),sel:{},who:LS.get('who',{name:'',phone:'',note:''}),order:null,err:'',busy:false,adm:null,tab:'orders',fil:'claimed',q:'',ed:null,set:null,del:''};
+const saveCart=()=>{LS.set('cart',S.cart);LS.set('rid','')};
+const sum=()=>Math.round(S.cart.reduce((t,l)=>{const i=S.shop.items.find(x=>x.id===l.item);return t+(i?i.price*l.qty:0)},0)*100)/100;
+let tt;const toast=m=>{$('#toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',3500)};
+
+/* drawing */
+const LONG='M82 34 44 50 16 188 46 196 62 112V214H178V112L194 196 224 188 196 50 158 34C148 58 92 58 82 34Z',TOP='M82 34C92 58 148 58 158 34';
+const G={
+  tee:{p:'M82 34 40 52 14 98 46 116 60 96V214H180V96L194 116 226 98 200 52 158 34C148 58 92 58 82 34Z',d:'M60 96C74 108 80 116 82 130M180 96C166 108 160 116 158 130M60 205H180',n:'M75 37C88 68 152 68 165 37',L:[120,112,62]},
+  long:{p:LONG,d:'M62 112C70 122 76 128 80 140M178 112C170 122 164 128 160 140M60 205H180M20 172 48 180M220 172 192 180',n:'M75 37C88 68 152 68 165 37',L:[120,112,62]},
+  crew:{p:LONG,d:'M62 112C70 122 76 128 80 140M178 112C170 122 164 128 160 140M62 198H178M62 204H178M18 176 47 184M18 182 46 190M222 176 193 184M222 182 194 190',n:'M74 36C88 72 152 72 166 36M80 38C92 64 148 64 160 38',L:[120,114,62]},
+  tank:{p:'M88 20C96 54 144 54 152 20L168 22C164 66 176 92 190 106V214H50V106C64 92 76 66 72 22Z',d:'M50 205H190',n:'M86 22C96 60 144 60 154 22',L:[120,118,56]},
+  hoodie:{p:LONG,h:1,d:'M62 112C70 122 76 128 80 140M178 112C170 122 164 128 160 140M62 200H178M20 172 48 180M220 172 192 180',pk:'M84 160H156L168 196H72Z',L:[120,112,56]},
+  zip:{p:LONG,h:1,z:1,d:'M62 112C70 122 76 128 80 140M178 112C170 122 164 128 160 140M62 200H178M20 172 48 180M220 172 192 180',pk:'M80 160H112V196H70ZM128 160H160L170 196H128Z',L:[148,92,30]},
+  fleece:{p:LONG,c:1,z:1,d:'M62 112C70 122 76 128 80 140M178 112C170 122 164 128 160 140M62 200H178M20 172 48 180M220 172 192 180',L:[150,88,28]},
+  shorts:{p:'M58 34H182L200 174H132L120 98 108 174H40Z',w:'M58 52H182',d:'M112 52 108 74M128 52 132 74M44 160H106M134 160H196',L:[156,84,26]},
+  tights:{p:'M58 34H182L196 146H132L120 98 108 146H44Z',w:'M58 52H182',t:'M48 140 46 214H104L114 140ZM126 140 136 214H194L192 140Z',d:'M112 52 108 74M128 52 132 74',L:[156,84,26]},
+  pants:{p:'M64 14H176L190 222H132L120 74 108 222H50Z',w:'M64 32H176',d:'M112 32 106 56M128 32 134 56M52 208H106M134 208H188',L:[154,70,24]}
+};
+let gid=0;
+const BOTTOM=['shorts','tights','pants'];
+const garment=(kind,col,size,logo,bk)=>{
+  const g=G[kind]||G.tee,p=g.p,h=/^#[0-9a-f]{6}$/i.test(col)?col:'#fff',k='g'+gid++,n=parseInt(h.slice(1),16),dark=((n>>16)*3+(n>>8&255)*6+(n&255))/10<90,e=dark?'#ffffff70':'#0000005c';
+  const sc=SCALE[size]||SCALE.M,tr=f=>`translate(120 222) scale(${f}) translate(-120 -222)`,ln=(d,w=2)=>d?`<path d="${d}" fill="none" stroke="${e}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`:'';
+  const top=!BOTTOM.includes(kind);bk=bk&&top;
+  const hood=bk?'':g.h?`<path d="M78 40C74 2 166 2 162 40 152 66 88 66 78 40Z" fill="${h}" stroke="${e}" stroke-width="2"/><path d="M92 38C96 16 144 16 148 38 140 52 100 52 92 38Z" fill="#0006"/>`:'';
+  const collar=g.c?`<path d="M86 16H154L160 44C142 56 98 56 80 44Z" fill="${h}" stroke="${e}" stroke-width="2"/>`:'';
+  let lg='';
+  const hoodBack=bk&&g.h?`<path d="M74 46C66 -4 174 -4 166 46 150 64 90 64 74 46Z" fill="${h}" stroke="${e}" stroke-width="2"/><path d="M120 4V58" stroke="${e}" stroke-width="2"/>`:'';
+  if(logo&&logo.img){const[x,y,w]=bk?(kind==='tank'?[120,124,84]:[120,g.h?124:116,104]):top?[150,88,30]:g.L;lg=`<mask id="m${k}" style="mask-type:alpha"><image href="${esc(logo.img)}" x="${x-w/2}" y="${y-w/2}" width="${w}" height="${w}" preserveAspectRatio="xMidYMid meet"/></mask><rect x="${x-w/2}" y="${y-w/2}" width="${w}" height="${w}" fill="${dark?'#fff':'#111'}" mask="url(#m${k})"/>`}
+  const ghost=size&&size!=='M'&&SCALE[size]?`<path d="${p}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 5" opacity=".55" transform="${tr(SCALE.M)}"/>`:'';
+  return `<svg viewBox="-26 -36 292 266" aria-hidden="true" style="color:var(--ink)"><g transform="${tr(sc)}"><clipPath id="${k}"><path d="${p}"/></clipPath><path d="${p}" fill="#0003" transform="translate(-7 8)"/>${g.t?`<path d="${g.t}" fill="${h}"/><path d="${g.t}" fill="#000" opacity=".28"/>`:''}${hood}<path d="${p}" fill="${h}"/><g clip-path="url(#${k})"><path d="M-30 -40H84C66 80 78 160 62 240H-30Z" fill="#000" opacity=".13"/><path d="M176 70C168 120 190 170 172 240H270V-40H200Z" fill="#fff" opacity=".13"/>${ln(g.d)}${ln(g.w,3)}${g.pk&&!bk?`<path d="${g.pk}" fill="#0000001a" stroke="${e}" stroke-width="2"/>`:''}</g><path d="${p}" fill="none" stroke="${e}" stroke-width="2.5" stroke-linejoin="round"/>${collar}${g.z&&!bk?ln(kind==='fleece'?'M120 20V214':'M120 50V214',2.5):''}${g.h&&!bk?ln('M106 54V92M134 54V88',3.5):''}${bk&&!g.h&&!g.c?ln(kind==='tank'?'M88 22C98 34 142 34 152 22':'M82 34C96 46 144 46 158 34'):g.n&&!g.h?ln(g.n):''}${hoodBack}${lg}</g>${ghost}</svg>`};
+const pic=(i,c=i.colors[0],size,logo,bk)=>{const src=c?.img||(c?.img===undefined&&c?.p&&S.pics[i.id]?.[c.n])||i.img;return src?`<img src="${esc(src)}" alt="${esc(i.name+' '+(c?.n||''))}">`:garment(i.kind,c?.h,size,logo,bk)};
+const hasV=i=>i.views?.length&&!i.img;
+const cvs=(i,k,c,cls,w)=>`<canvas class="${cls}" width="${w}" height="${w}" data-i="${esc(i.id)}" data-k="${k}" data-c="${esc(c?.h||'#ffffff')}"></canvas>`;
+const IMG={},load=src=>IMG[src]??=new Promise((ok,no)=>{const m=new Image();m.onload=()=>ok(m);m.onerror=no;m.src=src});
+const isDark=h=>{const n=parseInt((h||'#fff').slice(1),16);return((n>>16)*3+(n>>8&255)*6+(n&255))/10<90};
+async function paint(cv,v,hex,logo){
+  const W=cv.width,x=cv.getContext('2d'),dk=isDark(hex);let im;try{im=await load(v.src)}catch{return}
+  x.save();x.clearRect(0,0,W,W);
+  if(v.t){x.fillStyle=hex;x.fillRect(0,0,W,W);x.globalCompositeOperation='multiply';x.drawImage(im,0,0,W,W);x.globalCompositeOperation='overlay';x.globalAlpha=dk?.5:.25;x.drawImage(im,0,0,W,W);x.globalAlpha=1;x.globalCompositeOperation='destination-in';x.drawImage(im,0,0,W,W)}
+  else x.drawImage(im,0,0,W,W);
+  x.restore();
+  if(v.logo&&logo?.img){let li;try{li=await load(logo.img)}catch{return}
+    const[lx,ly,lw]=v.logo,w=lw*W,h=w*li.height/li.width,t=document.createElement('canvas');t.width=Math.ceil(w);t.height=Math.ceil(h);
+    const y=t.getContext('2d');y.fillStyle=dk?'#fff':'#141414';y.fillRect(0,0,t.width,t.height);y.globalCompositeOperation='destination-in';y.drawImage(li,0,0,t.width,t.height);
+    x.globalAlpha=.93;x.drawImage(t,lx*W-w/2,ly*W-h/2);x.globalAlpha=1}
+}
+function paintAll(){
+  const items=isAdm()?S.adm?.items:S.shop?.items,logo=isAdm()?S.adm?.logo:S.shop?.logo;
+  document.querySelectorAll('canvas[data-i]').forEach(cv=>{const i=(S.ed&&S.ed.id===cv.dataset.i?S.ed:items?.find(x=>x.id===cv.dataset.i))||(S.ed&&!cv.dataset.i?S.ed:null);const v=i?.views?.[+cv.dataset.k];if(v)paint(cv,v,cv.dataset.c,logo)});
+}
+const desc=l=>[l.color,l.size].filter(Boolean).map(esc).join(', ');
+const btn=(act,txt,cls='',arg='',id='')=>`<button type="button" class="b ${cls}" data-act="${act}" data-arg="${esc(arg)}" id="${esc(id||act+'-'+arg)}" ${S.busy?'disabled':''}>${txt}</button>`;
+const chip=(act,arg,on,txt,cls='')=>`<button type="button" class="chip ${cls}" data-act="${act}" data-arg="${esc(arg)}" id="${esc(act+'-'+arg)}" aria-pressed="${!!on}">${txt}</button>`;
+const swatch=c=>`<i style="background:${/^#[0-9a-f]{6}$/i.test(c.h)?c.h:'#888'}"></i>${esc(c.n)}`;
+const err=()=>`<p class="err" role="alert">${esc(S.err)}</p>`;
+const inp=(id,lab,val,x='')=>`<label class="f">${lab}<input id="${id}" value="${esc(val)}" ${x}></label>`;
+const dmy=d=>d?d.split('-').reverse().map(Number).join('.'):'';
+
+/* customer */
+function shopView(){
+  const {settings:s,items,open}=S.shop,mine=LS.get('mine',[]);
+  return `<header class="top"><div class="w g"><h1>${esc(s.title)}</h1>${s.intro?`<p>${esc(s.intro)}</p>`:''}${s.deadline&&open?`<p><b>אפשר להזמין עד ${dmy(s.deadline)}</b></p>`:''}${mine.length?`<div class="row">${mine.slice(-3).map(m=>btn('openOrder','הזמנה '+esc(m.id),'o s',m.token)).join('')}</div>`:''}</div></header>
+  ${!open?'<div class="w pad g"><h2>ההזמנות נסגרו</h2><p>אם כבר הזמנתם, ההזמנה שלכם שמורה.</p></div>':!items.length?'<div class="w pad g"><h2>הפריטים יעלו בקרוב</h2><p>עוד לא נוספו בגדים להזמנה. חזרו לכאן קצת יותר מאוחר.</p></div>':`<div class="w list">${items.map(card).join('')}</div>`}${bar()}`;
+}
+const bar=()=>{const n=S.cart.reduce((t,l)=>t+l.qty,0);return n&&S.shop.open?`<div class="bar"><div class="w row sp"><div><b>${nis(sum())}</b><div class="soft">${n===1?'פריט אחד':n+' פריטים'}</div></div>${btn('cart','לסיום ההזמנה')}</div></div>`:''};
+function card(i){
+  const c=i.colors.find(c=>c.n===S.sel[i.id]?.color)||i.colors[0],more=i.colors.length-6;
+  return `<button type="button" class="card" data-act="open" data-arg="${esc(i.id)}" id="open-${esc(i.id)}"><span class="cth">${hasV(i)?cvs(i,0,c,'',216):pic(i,c,'',S.shop.logo)}</span><span class="g" style="gap:4px"><b>${esc(i.name)}</b><span class="cp">${nis(i.price)}</span>${i.colors.length>1?`<span class="dots">${i.colors.slice(0,6).map(c=>`<i style="background:${/^#[0-9a-f]{6}$/i.test(c.h)?c.h:'#888'}"></i>`).join('')}${more>0?`<small>+${more}</small>`:''}</span>`:''}</span></button>`;
+}
+function itemView(){
+  const i=S.shop.items.find(x=>x.id===S.cur);if(!i)return shopView();
+  const x=S.sel[i.id]??={color:i.colors[0]?.n||'',size:i.sizes.length===1?i.sizes[0]:'',qty:1},c=i.colors.find(c=>c.n===x.color),drawn=!c?.img&&!(c?.p)&&!i.img;
+  return `<div class="w back">${btn('shop','כל הבגדים','o s')}</div><section>${hasV(i)&&drawn?`<div class="stage gal" id="gal">${i.views.map((v,k)=>`<div class="slide">${cvs(i,k,c,'',640).replace('<canvas','<canvas style="transform:scale('+((SCALE[x.size]||SCALE.XL)/SCALE.XL).toFixed(3)+')"')}</div>`).join('')}</div>${i.views.length>1?`<div class="flip"><div class="dots2">${i.views.map((v,k)=>`<button type="button" data-act="slide" data-arg="${k}" id="sl-${k}" aria-label="תמונה ${k+1}" aria-pressed="${(S.gk||0)===k}"></button>`).join('')}</div><span class="soft">החליקו הצידה כדי לסובב</span></div>`:''}`:`<div class="stage">${pic(i,c,x.size,S.shop.logo,x.back)}</div>`}${S.shop.logo?.img&&!BOTTOM.includes(i.kind)&&drawn&&!hasV(i)?`<div class="flip">${chip('side',i.id+'|0',!x.back,'מלפנים')}${chip('side',i.id+'|1',!!x.back,'מאחור')}</div>`:''}<div class="w item g"><div class="row sp" style="flex-wrap:nowrap"><h2>${esc(i.name)}</h2><span class="price">${nis(i.price)}</span></div>
+  ${i.colors.length?`<div class="g" style="gap:8px"><p><b>צבע:</b> ${esc(x.color)}</p><div class="hs" id="hs-c">${i.colors.map(c=>`<button type="button" class="tile" data-act="color" data-arg="${esc(i.id+'|'+c.n)}" id="${esc('color-'+i.id+'|'+c.n)}" aria-pressed="${c.n===x.color}" aria-label="${esc(c.n)}"><span class="mini">${hasV(i)?cvs(i,0,c,'',156):garment(i.kind,c.h)}</span><span>${esc(c.n)}</span></button>`).join('')}</div></div>`:''}
+  ${i.sizes.length?`<div class="g" style="gap:8px"><p><b>מידה:</b> ${esc(x.size||'בחרו מידה')}</p>${i.sizes.includes('EE')?'<span class="soft">EE היא מידה בין XL ל־XXL</span>':''}<div class="hs">${i.sizes.map(z=>chip('size',i.id+'|'+z,z===x.size,esc(z))).join('')}</div>${x.size&&x.size!=='M'&&drawn&&!hasV(i)&&SCALE[x.size]?'<span class="soft">בציור, הקו המקווקו מראה מידה M להשוואה</span>':''}</div>`:''}
+  <div class="row" style="flex-wrap:nowrap">${stepper('qty',i.id,x.qty)}<div style="flex:1">${btn('add','הוספה להזמנה','full',i.id)}</div></div>${x.err?`<p class="err" role="alert">${x.err}</p>`:''}</div></section>${bar()}`;
+}
+const stepper=(act,id,q)=>`<div class="step"><button type="button" data-act="${act}" data-arg="${esc(id)}|1" id="${act}p-${esc(id)}" aria-label="עוד אחד">+</button><b>${q}</b><button type="button" data-act="${act}" data-arg="${esc(id)}|-1" id="${act}m-${esc(id)}" aria-label="אחד פחות">−</button></div>`;
+function cartView(){
+  const w=S.who;
+  return `<div class="w pad g">${btn('shop','חזרה לבגדים','o s')}<h2>ההזמנה שלך</h2><div>${S.cart.map((l,k)=>{const i=S.shop.items.find(x=>x.id===l.item);return i?`<div class="li"><div><b>${esc(i.name)}</b><div class="soft">${desc(l)}</div><div>${nis(i.price*l.qty)}</div></div>${stepper('line',k,l.qty)}</div>`:''}).join('')||'<p>אין עדיין פריטים בהזמנה.</p>'}</div>
+  <form id="send" class="g" novalidate>${inp('w-name','שם מלא',w.name,'data-who="name" autocomplete="name" maxlength="60"')}${inp('w-phone','טלפון',w.phone,'data-who="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right"')}${inp('w-note','הערה (לא חובה)',w.note,'data-who="note" maxlength="300"')}
+  ${err()}<button class="b full" ${S.busy||!S.cart.length?'disabled':''}>${S.busy?'שולח…':'המשך לתשלום, '+nis(sum())}</button></form></div>`;
+}
+function payView(){
+  const o=S.order,s=S.shop.settings;
+  const lines=`<div>${o.lines.map(l=>`<div class="li"><div><b>${esc(l.name)}</b><div class="soft">${desc(l)}</div></div><span>${l.qty} × ${nis(l.price)}</span></div>`).join('')}</div>`;
+  const back=btn('shop','הזמנה נוספת','o full');
+  if(o.status!=='pending')return `<header class="top"><div class="w g"><h1>${o.status==='paid'?'התשלום אושר':'תודה, קיבלנו'}</h1><p>${o.status==='paid'?'ההזמנה שלך נכנסה.':'ההזמנה תיכנס סופית אחרי שהמארגן יוודא שהתשלום הגיע.'}</p></div></header><div class="w pad g"><h2>הזמנה ${esc(o.id)}</h2>${lines}<p><b>סך הכול ${nis(o.total)}</b></p>${back}</div>`;
+  return `<header class="top"><div class="w g"><p>הזמנה ${esc(o.id)} נשמרה. נשאר לשלם בביט:</p><div class="big">${nis(o.total)}</div></div></header><div class="w pad g">
+  ${s.payLink?`<a class="b full" href="${esc(s.payLink)}" target="_blank" rel="noopener">מעבר לתשלום בביט</a>`:''}
+  ${s.payPhone?`<div class="row sp"><p>${s.payLink?'או בביט למספר':'משלמים בביט למספר'} <b dir="ltr">${esc(s.payPhone)}</b></p>${btn('copy','העתקת המספר','o s',s.payPhone,'cp')}</div>`:''}
+  ${!s.payLink&&!s.payPhone?'<p>המארגן ישלח לכם את פרטי התשלום.</p>':''}
+  <p>בהערה בביט כתבו: <b>הזמנה ${esc(o.id)}</b></p>${err()}
+  ${btn('claim',S.busy?'שולח…':'שילמתי','full')}<p class="soft">לוחצים רק אחרי שהעברתם את הכסף. בלי תשלום ההזמנה לא נכנסת.</p>${lines}${back}</div>`;
+}
+
+/* admin */
+function loginView(){return `<div class="w pad"><form id="login" class="g"><h1>ניהול</h1>${DEMO?'<p>בהדגמה הסיסמה היא 1234.</p>':''}${inp('pw','סיסמה','','type="password" autocomplete="current-password"')}${err()}<button class="b full" ${S.busy?'disabled':''}>${S.busy?'מתחבר…':'כניסה'}</button><a href="#" class="soft">חזרה לדף ההזמנה</a></form></div>`}
+function adminView(){
+  if(!LS.get('session',''))return loginView();
+  if(!S.adm)return `<div class="w pad g">${S.err?err()+btn('reload','לנסות שוב'):'<p>טוען הזמנות…</p>'}</div>`;
+  return `<nav class="tabs">${[['orders','הזמנות'],['sum','לספק'],['items','פריטים'],['set','הגדרות']].map(([k,t])=>`<button type="button" data-act="tab" data-arg="${k}" id="tab-${k}" aria-pressed="${S.tab===k}">${t}</button>`).join('')}</nav><div class="w pad g">${{orders:ordersTab,sum:sumTab,items:itemsTab,set:setTab}[S.tab]()}</div>`;
+}
+const found=()=>S.adm.orders.filter(o=>S.q?(o.name+' '+o.phone+' '+o.id).includes(S.q.trim()):o.status===S.fil).sort((a,b)=>b.id-a.id);
+function ordersTab(){
+  const O=S.adm.orders,paid=O.filter(o=>o.status==='paid');
+  return `<div class="row sp"><p>שולמו <b>${nis(paid.reduce((t,o)=>t+o.total,0))}</b> מתוך ${nis(O.reduce((t,o)=>t+o.total,0))}</p>${btn('reload','רענון','o s')}</div>
+  <div class="stats">${['claimed','pending','paid'].map(k=>`<button type="button" data-act="fil" data-arg="${k}" id="fil-${k}" aria-pressed="${!S.q&&S.fil===k}"><b>${O.filter(o=>o.status===k).length}</b>${ST[k]}</button>`).join('')}</div>
+  <input id="q" class="inp" type="search" placeholder="חיפוש לפי שם, טלפון או מספר הזמנה" aria-label="חיפוש הזמנה" value="${esc(S.q)}"><div id="list">${ordList()}</div>`;
+}
+function ordList(){
+  return found().map(o=>`<article class="ord"><div class="row sp" style="flex-wrap:nowrap"><h3>${esc(o.name)}</h3><b>${nis(o.total)}</b></div><div class="soft">הזמנה ${esc(o.id)}, ${new Date(o.at).toLocaleDateString('he-IL')}, <span dir="ltr">${esc(o.phone)}</span>${S.q?', '+ST[o.status]:''}</div><div>${o.lines.map(l=>`${l.qty} × ${esc(l.name)} ${desc(l)}`).join('<br>')}</div>${o.note?`<div class="soft">הערה: ${esc(o.note)}</div>`:''}
+  <div class="row">${o.status==='paid'?btn('st','ביטול האישור','o s',o.id+'|pending'):btn('st','התשלום הגיע','s',o.id+'|paid')+(o.status==='claimed'?btn('st','לא הגיע','o s',o.id+'|pending'):`<a class="b o s" target="_blank" rel="noopener" href="${esc('https://wa.me/972'+o.phone.replace(/^0/,'')+'?text='+encodeURIComponent(`היי ${o.name}, הזמנה ${o.id} (${nis(o.total)}) עוד מחכה לתשלום בביט. אחרי התשלום היא תיכנס להזמנה.`))}">תזכורת בוואטסאפ</a>`)}${S.del==='o'+o.id?btn('delOrder','למחוק לתמיד?','r s',o.id):btn('ask','מחיקה','r s','o'+o.id)}</div></article>`).join('')||`<p class="pad">${S.q?'לא נמצאה הזמנה כזאת.':{claimed:'אין הזמנות שמחכות לאישור.',pending:'אין מי שחייב תשלום.',paid:'עדיין אין הזמנות ששולמו.'}[S.fil]}</p>`;
+}
+function tally(){
+  const m={};for(const o of S.adm.orders)if(o.status==='paid')for(const l of o.lines){const k=JSON.stringify([l.name,l.color,l.size]);m[k]=(m[k]||0)+l.qty}
+  const r=z=>{const k=SIZES.indexOf(z);return k<0?99:k};
+  return Object.entries(m).map(([k,n])=>[...JSON.parse(k),n]).sort((a,b)=>a[0].localeCompare(b[0],'he')||a[1].localeCompare(b[1],'he')||r(a[2])-r(b[2]));
+}
+function sumTab(){
+  const t=tally();
+  return `<h2>הזמנה לספק</h2><p class="soft">רק הזמנות ששולמו ואושרו.</p>${t.length?`<table><thead><tr><th>פריט</th><th>צבע</th><th>מידה</th><th>כמות</th></tr></thead><tbody>${t.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table><p><b>סך הכול ${t.reduce((n,r)=>n+r[3],0)} בגדים</b></p>${btn('copySum','העתקת הרשימה','full')}`:'<p>ברגע שתאשר תשלום ראשון, הסיכום יופיע כאן.</p>'}`;
+}
+function itemsTab(){
+  if(S.ed)return editView();
+  return `<div class="row sp"><h2>פריטים</h2>${btn('newItem','הוספת פריט')}</div>${S.adm.items.map(i=>`<div class="li"><div class="row" style="flex-wrap:nowrap"><div class="th">${hasV(i)?cvs(i,0,i.colors[0],'th',128):pic(i).replace('<img','<img class="th"')}</div><div><b>${esc(i.name)}</b><div>${nis(i.price)}${i.active?'':', <span class="err">מוסתר</span>'}${/^https:\/\//.test(i.src)?` · <a href="${esc(i.src)}" target="_blank" rel="noopener">באדיב</a>`:''}</div><div class="soft">${i.colors.length} צבעים, ${i.sizes.length} מידות</div></div></div>${btn('edit','עריכה','o s',i.id)}</div>`).join('')||'<p>עוד אין פריטים. הוסיפו את הבגד הראשון.</p>'}`;
+}
+function editView(){
+  const e=S.ed,xs=e.sizes.filter(z=>!SIZES.includes(z));
+  return `<h2>${e.id?'עריכת פריט':'פריט חדש'}</h2><div class="stage" style="border-radius:12px;height:220px">${hasV(e)&&!(e.colors[S.look]||e.colors[0])?.img?cvs(e,0,e.colors[S.look]||e.colors[0],'',440):pic(e,e.colors[S.look]||e.colors[0],'',S.adm.logo)}</div>
+  ${inp('e-name','שם הפריט',e.name,'data-ed="name" maxlength="60"')}${inp('e-price','מחיר בשקלים',e.price,'data-ed="price" type="number" inputmode="decimal" min="0" step="any"')}
+  <b>סוג</b><div class="chips">${Object.entries(KINDS).map(([k,t])=>chip('kind',k,e.kind===k,t)).join('')}</div>
+  <h3>צבעים</h3><p class="soft">לכל צבע אפשר לבחור גוון ולהוסיף תמונה של הבגד בצבע הזה.</p>
+  <div>${e.colors.map((c,k)=>`<div class="li"><div class="row" style="flex-wrap:nowrap"><button type="button" class="th" style="border:0;padding:0" data-act="look" data-arg="${k}" id="look-${k}" aria-label="הצגת ${esc(c.n)}">${pic(e,c).replace('<img','<img class="th"')}</button><div><b>${esc(c.n)}</b><label class="row soft">גוון <input type="color" id="hue-${k}" data-hue="${k}" value="${esc(c.h)}" style="width:44px;height:44px;border:0;background:none;padding:0"></label></div></div><div class="row" style="justify-content:flex-end"><label class="b o s" style="position:relative;overflow:hidden">${c.img?'החלפת תמונה':'הוספת תמונה'}<input type="file" accept="image/*" id="cimg-${k}" data-cimg="${k}" aria-label="תמונה ל${esc(c.n)}" style="position:absolute;inset:0;opacity:0;font-size:80px"></label>${btn('rmColor','הסרה','r s',k)}</div></div>`).join('')}</div>
+  <b>הוספת צבע</b><div class="chips">${COLORS.map(c=>({n:c[0],h:c[1]})).filter(c=>!e.colors.some(d=>d.n===c.n)).map(c=>chip('eColor',c.n+'|'+c.h,false,swatch(c),'sw')).join('')}</div>
+  <div class="row" style="flex-wrap:nowrap"><input id="nc" class="inp" placeholder="צבע אחר" aria-label="שם צבע אחר" maxlength="30"><input id="nh" type="color" value="#888888" aria-label="גוון" style="width:52px;height:48px;flex:none">${btn('addColor','הוספה','o s')}</div>
+  <b>מידות</b><div class="chips">${[...SIZES,...xs].map(z=>chip('eSize',z,e.sizes.includes(z),esc(z))).join('')}</div>
+  <div class="row" style="flex-wrap:nowrap"><input id="nz" class="inp" placeholder="מידה אחרת" aria-label="מידה אחרת" maxlength="20">${btn('addSize','הוספה','o s')}</div>
+  <label class="f">תמונה כללית, לצבעים בלי תמונה משלהם (לא חובה)<input type="file" id="e-img" accept="image/*"></label>${e.img?btn('noImg','הסרת התמונה','r s'):''}
+  <div>${chip('eActive','',e.active,e.active?'מוצג באתר':'מוסתר מהאתר')}</div>${err()}
+  ${btn('saveItem',S.busy?'שומר…':'שמירה','full')}<div class="row sp">${btn('cancelEd','ביטול','o s')}${e.id?(S.del==='i'?btn('delItem','למחוק לתמיד?','r s',e.id):btn('ask','מחיקת הפריט','r s','i')):''}</div>`;
+}
+function setTab(){
+  const s=S.set??={...S.adm.settings};
+  return `<h2>הגדרות</h2>${inp('s-title','כותרת האתר',s.title,'data-set="title" maxlength="60"')}${inp('s-intro','טקסט קצר מתחת לכותרת',s.intro,'data-set="intro" maxlength="200"')}${inp('s-link','קישור לקבוצת התשלום בביט',s.payLink,'data-set="payLink" type="url" dir="ltr" placeholder="https://"')}${inp('s-phone','מספר טלפון לביט',s.payPhone,'data-set="payPhone" type="tel" dir="ltr"')}${inp('s-dead','אפשר להזמין עד (כולל)',s.deadline,'data-set="deadline" type="date"')}
+  <div>${chip('sOpen','',s.open,s.open?'ההזמנות פתוחות':'ההזמנות סגורות')}</div>${err()}${btn('saveSet',S.busy?'שומר…':'שמירה','full')}
+  <h2 style="margin-top:18px">לוגו על הבגדים</h2><p class="soft">הלוגו מופיע קטן בצד שמאל של החזה, וגדול על הגב. הוא בצבע אחד: שחור על בגדים בהירים, לבן על כהים.</p>
+  <div class="row" style="flex-wrap:nowrap"><div class="stage" style="border-radius:12px;height:200px;flex:1">${garment('tee','#ffffff','',S.adm.logo)}</div><div class="stage" style="border-radius:12px;height:200px;flex:1">${garment('tee','#141414','',S.adm.logo,1)}</div></div>
+  <div class="row"><label class="b o s" style="position:relative;overflow:hidden">${S.adm.logo?.img?'החלפת לוגו':'העלאת לוגו'}<input type="file" accept="image/*" id="logo-f" aria-label="קובץ לוגו" style="position:absolute;inset:0;opacity:0;font-size:80px"></label>${S.adm.logo?.img?btn('noLogo','הסרת הלוגו','r s'):''}</div>
+<div class="row sp"><a class="b o s" href="#">לדף ההזמנה</a>${btn('logout','התנתקות','r s')}</div>`;
+}
+
+const isAdm=()=>location.hash==='#admin';
+function render(top){
+  const f=document.activeElement?.id;
+  app.innerHTML=(DEMO?'<div class="demo">הדגמה. הבגדים, המחירים וההזמנות כאן הם דוגמאות.</div>':'')+(isAdm()?adminView():!S.shop?`<div class="w pad g">${S.err?err()+btn('retry','לנסות שוב'):'<p>טוען…</p>'}</div>`:({shop:shopView,item:itemView,cart:cartView,pay:payView}[S.view]()+`<footer class="w pad"><a class="soft" href="#admin">כניסה למארגן</a></footer>`));
+  if(top)scrollTo(0,0);else if(f)document.getElementById(f)?.focus({preventScroll:true});
+  const g=document.getElementById('gal');if(g){g.scrollLeft=(S.gk||0)*g.clientWidth;g.onscroll=()=>{const k=Math.round(g.scrollLeft/g.clientWidth);if(k!==S.gk){S.gk=k;document.querySelectorAll('.dots2 button').forEach((b,j)=>b.setAttribute('aria-pressed',j===k))}}}
+  paintAll();
+}
+async function run(fn){if(S.busy)return;S.busy=true;S.err='';render();try{await fn()}catch(e){S.err=e.message}S.busy=false;render()}
+async function loadShop(){S.err='';try{S.shop=await call('shop');S.cart=S.cart.filter(l=>S.shop.items.some(i=>i.id===l.item&&(!i.colors.length||i.colors.some(c=>c.n===l.color))&&(!i.sizes.length||i.sizes.includes(l.size))));document.title=S.shop.settings.title}catch(e){S.err=e.message}if(!isAdm())render();loadPics()}
+async function loadPics(){for(const i of S.shop?.items||[])if(!S.pics[i.id]&&i.colors.some(c=>c.p))try{S.pics[i.id]=await call('pics',{item:i.id});if(!isAdm()&&S.view==='shop'&&S.shop)render()}catch{}}
+async function loadAdm(){if(!LS.get('session',''))return;S.err='';try{S.adm=await adm('admin')}catch(e){S.err=e.message;if(S.adm)toast(e.message)}if(isAdm())render()}
+const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('הועתק')}catch{toast('ההעתקה לא הצליחה')}};
+const tog=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
+
+const A={
+  retry:loadShop,shop(){S.view='shop';S.err='';render(1)},open(id){S.cur=id;S.gk=0;S.view='item';S.err='';render(1)},slide(k){const g=$('#gal');S.gk=+k;g?.children[k]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'})},cart(){S.view='cart';S.err='';render(1)},
+  color(a){const k=a.indexOf('|');S.sel[a.slice(0,k)].color=a.slice(k+1);render()},
+  size(a){const k=a.indexOf('|'),x=S.sel[a.slice(0,k)];x.size=a.slice(k+1);x.err='';render()},
+  qty(a){const[i,d]=a.split('|'),x=S.sel[i];x.qty=Math.min(50,Math.max(1,x.qty+ +d));render()},
+  add(id){const i=S.shop.items.find(x=>x.id===id),x=S.sel[id];if(i.sizes.length&&!x.size){x.err='בחרו מידה';return render()}
+    const l=S.cart.find(c=>c.item===id&&c.color===x.color&&c.size===x.size);if(l)l.qty=Math.min(50,l.qty+x.qty);else if(S.cart.length<30)S.cart.push({item:id,color:x.color,size:x.size,qty:x.qty});x.qty=1;saveCart();toast('נוסף להזמנה');render()},
+  line(a){const[k,d]=a.split('|').map(Number),l=S.cart[k];l.qty=Math.min(50,l.qty+d);if(l.qty<1)S.cart.splice(k,1);saveCart();render()},
+  copy,
+  claim(){run(async()=>{S.order=await call('claim',{token:S.order.token});scrollTo(0,0)})},
+  openOrder(t){run(async()=>{try{S.order=await call('mine',{token:t});S.view='pay';scrollTo(0,0)}catch(e){toast(e.message);if(e.message==='ההזמנה לא נמצאה')LS.set('mine',LS.get('mine',[]).filter(m=>m.token!==t))}})},
+  reload:loadAdm,tab(k){S.tab=k;S.err='';S.ed=S.set=null;S.del='';render(1)},fil(k){S.fil=k;S.q='';S.del='';render()},ask(a){S.del=a;render()},
+  async st(a){const[id,st]=a.split('|'),o=S.adm.orders.find(x=>x.id===+id),old=o.status;o.status=st;render();toast(st==='paid'?'סומן כשולם':'סומן כלא שולם');try{await adm('status',{id:+id,status:st})}catch(e){o.status=old;toast('לא נשמר: '+e.message);if(isAdm())render()}},
+  delOrder(id){run(async()=>{await adm('delOrder',{id:+id});S.adm.orders=S.adm.orders.filter(o=>o.id!==+id);S.del='';toast('ההזמנה נמחקה')}).then(()=>S.err&&toast(S.err))},
+  copySum(){copy(tally().map(r=>r.slice(0,3).filter(Boolean).join(', ')+': '+r[3]).join('\n'))},
+  newItem(){S.ed={name:'',price:'',kind:'tee',sizes:['S','M','L','EE','XXL'],colors:pick('שחור','לבן'),img:'',active:true};S.look=0;S.err='';render(1)},
+  edit(id){run(async()=>{try{const e=JSON.parse(JSON.stringify(S.adm.items.find(i=>i.id===id)));if(e.colors.some(c=>c.p)){const p=await call('pics',{item:id});e.colors.forEach(c=>c.img=p[c.n]||'')}S.ed=e;S.look=0;S.del='';scrollTo(0,0)}catch(x){toast(x.message)}})},look(k){S.look=+k;render()},rmColor(k){S.ed.colors.splice(+k,1);S.look=0;render()},cancelEd(){S.ed=null;S.err='';render(1)},
+  kind(k){S.ed.kind=k;render()},eSize(z){S.ed.sizes=tog(S.ed.sizes,z).sort((a,b)=>{const r=v=>{const k=SIZES.indexOf(v);return k<0?99:k};return r(a)-r(b)});render()},eActive(){S.ed.active=!S.ed.active;render()},noImg(){S.ed.img='';render()},
+  eColor(a){const k=a.lastIndexOf('|'),n=a.slice(0,k),c=S.ed.colors;S.ed.colors=[...c,{n,h:a.slice(k+1)}];S.look=c.length;render()},
+  addColor(){const n=$('#nc').value.trim();if(n&&!S.ed.colors.some(c=>c.n===n)){S.ed.colors.push({n,h:$('#nh').value});S.look=S.ed.colors.length-1}render()},
+  addSize(){const n=$('#nz').value.trim();if(n&&!S.ed.sizes.includes(n))S.ed.sizes.push(n);render()},
+  saveItem(){run(async()=>{const i=await adm('saveItem',{item:S.ed}),k=S.adm.items.findIndex(x=>x.id===i.id);k<0?S.adm.items.push(i):S.adm.items[k]=i;delete S.pics[i.id];S.ed=null;S.shop=null;toast('הפריט נשמר');scrollTo(0,0)})},
+  delItem(id){run(async()=>{await adm('delItem',{id});S.adm.items=S.adm.items.filter(i=>i.id!==id);S.ed=S.shop=null;S.del='';toast('הפריט נמחק')})},
+  sOpen(){S.set.open=!S.set.open;render()},
+  side(a){const k=a.lastIndexOf('|');S.sel[a.slice(0,k)].back=a.slice(k+1)==='1';render()},noLogo(){setLogo({...S.adm.logo,img:''})},saveSet(){run(async()=>{S.adm.settings=await adm('saveSettings',{settings:S.set});S.set=S.shop=null;toast('ההגדרות נשמרו')})},
+  logout(){adm('logout').catch(()=>{});LS.set('session','');S.adm=null;S.tab='orders';render(1)}
+};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled)A[b.dataset.act](b.dataset.arg)});
+app.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.who){S.who[d.who]=t.value;LS.set('who',S.who)}else if(d.ed)S.ed[d.ed]=t.value;else if(d.set)S.set[d.set]=t.value;else if(t.id==='q'){S.q=t.value;$('#list').innerHTML=ordList()}});
+function setLogo(l){run(async()=>{S.adm.logo=await adm('saveLogo',l);S.shop=null;toast('הלוגו נשמר')})}
+async function png(file){
+  const im=new Image(),u=URL.createObjectURL(file);im.src=u;try{await im.decode()}finally{URL.revokeObjectURL(u)}
+  let side=420,out;const cv=document.createElement('canvas');
+  do{const k=Math.min(1,side/Math.max(im.naturalWidth,im.naturalHeight));cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);const x=cv.getContext('2d');x.drawImage(im,0,0,cv.width,cv.height);const d=x.getImageData(0,0,cv.width,cv.height),p=d.data;for(let i=0;i<p.length;i+=4){const l=.299*p[i]+.587*p[i+1]+.114*p[i+2];p[i+3]=Math.round(p[i+3]*Math.min(1,Math.max(0,(170-l)/60)));p[i]=p[i+1]=p[i+2]=0}x.putImageData(d,0,0);out=cv.toDataURL('image/png');side*=.85}while(out.length>58000&&side>40);
+  return out;
+}
+async function shrink(file,max){
+  const im=new Image(),u=URL.createObjectURL(file);im.src=u;try{await im.decode()}finally{URL.revokeObjectURL(u)}
+  let side=700,q=.8,out;const cv=document.createElement('canvas');
+  do{const k=Math.min(1,side/Math.max(im.naturalWidth,im.naturalHeight));cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);out=cv.toDataURL('image/jpeg',q);q-=.1;if(q<.45){q=.75;side*=.8}}while(out.length>max&&side>80);
+  return out;
+}
+app.addEventListener('change',async e=>{
+  const t=e.target,ed=S.ed;
+  if(t.id==='logo-f'&&t.files[0]){try{setLogo({img:await png(t.files[0]),pos:S.adm.logo?.pos||'center'})}catch{toast('לא הצלחתי לפתוח את הלוגו')}return}
+  if(t.dataset.hue){ed.colors[t.dataset.hue].h=t.value;S.look=+t.dataset.hue;return render()}
+  const one=t.dataset.cimg!==undefined;
+  if(!(one||t.id==='e-img')||!t.files[0])return;
+  const target=one?ed.colors[t.dataset.cimg]:ed;
+  try{target.img=await shrink(t.files[0],47000);S.err='';if(one)S.look=ed.colors.indexOf(target)}catch{S.err='';toast('לא הצלחתי לפתוח את התמונה. נסו קובץ JPG או PNG')}
+  if(S.ed===ed)render();
+});
+app.addEventListener('submit',e=>{e.preventDefault();
+  if(e.target.id==='login'){const password=$('#pw').value;return run(async()=>{LS.set('session',(await call('login',{password})).session);S.adm=await adm('admin')})}
+  run(async()=>{const w=S.who;if(w.name.trim().length<2)throw new Error('חסר שם מלא');if(!/^(0|972)\d{8,9}$/.test(w.phone.replace(/\D/g,'')))throw new Error('מספר הטלפון לא תקין');
+    let rid=LS.get('rid','');if(!rid){rid=uid();LS.set('rid',rid)}
+    const o=await call('order',{rid,...w,lines:S.cart,total:sum()});LS.set('mine',[...LS.get('mine',[]),{id:o.id,token:o.token}]);S.order=o;S.cart=[];saveCart();w.note='';LS.set('who',w);S.view='pay';scrollTo(0,0)})});
+function route(){S.err='';if(isAdm()){render(1);loadAdm()}else{S.view='shop';render(1);loadShop()}}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
