@@ -53,7 +53,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:9px 4px
 <div id="app"><div class="w pad">טוען…</div></div>
 <div id="toast" role="status"></div>
 <script src="config.js?v=2"></script>
-<script src="core.js?v=3"></script>
+<script src="core.js?v=4"></script>
 <script>
 {
 const $=s=>document.querySelector(s),app=$('#app');
@@ -63,8 +63,8 @@ const uid=()=>crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomV
 const mem={},LS={get(k,d){try{const v=localStorage.getItem('shirts.'+k);return v==null?(k in mem?mem[k]:d):JSON.parse(v)}catch{return k in mem?mem[k]:d}},set(k,v){mem[k]=v;try{localStorage.setItem('shirts.'+k,JSON.stringify(v))}catch{}}};
 const DEMO=!API;
 const COLORS=[["לבן", "#ffffff"], ["שחור", "#141414"], ["אפור אמריקאי", "#b2b2b2"], ["כחול ים", "#1d11ed"], ["בורדו", "#8d3649"], ["ירוק בנטון", "#347a44"], ["סגול כהה", "#3a0176"], ["אדום", "#f00001"], ["כחול כהה", "#01004c"], ["ירוק כהה", "#004101"], ["טורקיז", "#247bb1"], ["כתום", "#f77618"], ["צהוב", "#f0dd1f"], ["לילך", "#a699c7"], ["סגול חציל", "#81007f"], ["ורוד בהיר", "#ffacd6"], ["תכלת", "#b1d6e8"], ["ירוק זית", "#6e6d37"], ["אופוויט", "#fbf8d5"], ["ורוד זועק", "#ff0080"], ["חום", "#743f2f"], ["מגב לוטר", "#979677"], ["צהוב בננה", "#fcfdaf"], ["ירוק תפוח", "#c5e76c"], ["בז", "#e7c28d"], ["אפור בטון", "#918d8c"], ["אפור כהה אמריקאי", "#6c6c67"], ["חום כאמל", "#c78934"], ["אפור בהיר", "#a9a7a8"], ["צהוב זוהר", "#f4fe49"], ["ורוד זוהר", "#fd70ba"], ["ירוק זוהר", "#54ee3e"], ["חום בהיר", "#a15a19"], ["ירוק זית בהיר", "#9a9a62"], ["אבן בהיר", "#d8d0c0"]];
-const SIZES=['XS','S','M','L','XL','EE','XXL','XXXL','4XL'];
-const SCALE={XS:.86,S:.89,M:.93,L:.97,XL:1,EE:1.02,XXL:1.05,XXXL:1.09,'4XL':1.12};
+const SIZES=['10','12','14','16','XS','S','M','L','XL','EE','XXL','XXXL','4XL'];
+const SCALE={'10':.72,'12':.76,'14':.8,'16':.84,XS:.86,S:.89,M:.93,L:.97,XL:1,EE:1.02,XXL:1.05,XXXL:1.09,'4XL':1.12};
 const KINDS={tee:'חולצה קצרה',long:'שרוול ארוך',crew:'סווטשירט',tank:'גופייה',hoodie:"קפוצ'ון",zip:"קפוצ'ון רוכסן",fleece:'פליז',shorts:'מכנס קצר',tights:'מכנס עם טייץ',pants:'מכנס ארוך'};
 const ST={pending:'לאישור',claimed:'לאישור',paid:'שילמו'};
 const CLS=typeof CLASSES!=='undefined'?CLASSES:["כיתת הרב עמיחי", "כיתת הרב עוזי", "כיתת הרב דוד", "כיתת הרב שמואל", "כיתת הרב רפאל", "כיתת הרב אפי", "כיתת הרב יצחק", "כיתת הרב מלכו", "כיתת הרב ישראל", "כיתת הרב אסף הקטנה", "כיתת הרב אסף הגדולה", "בוגר''צ"];
@@ -72,10 +72,10 @@ const CLS=typeof CLASSES!=='undefined'?CLASSES:["כיתת הרב עמיחי", "�
 /* demo data */
 const pick=(...n)=>COLORS.filter(c=>n.includes(c[0])).map(c=>({n:c[0],h:c[1]}));
 function demoStore(){
-  const d=LS.get('demo4',null)||{next:104,settings:{title:'הזמנת חולצות',intro:'בוחרים בגד, צבע ומידה, ומשלמים בביט.',payLink:'',payPhone:'050-555-0100',open:true,deadline:''},
+  const d=LS.get('demo5',null)||{next:104,settings:{title:'הזמנת חולצות',intro:'בוחרים בגד, צבע ומידה, ומשלמים בביט.',payLink:'',payPhone:'050-555-0100',open:true,deadline:''},
     items:[],
     orders:[[101,'דוגמה א','0505550101','paid',[['x','חולצת טריקו קצרה 160 גרם','שחור','L',2,22]]],[102,'דוגמה ב','0505550102','claimed',[['y',"קפוצ'ון פרימיום עם כובע וכיס",'אפור אמריקאי','M',1,57]]],[103,'דוגמה ג','0505550103','pending',[['x','חולצת טריקו קצרה 160 גרם','אדום','S',1,22],['z','מכנס טרנינג ארוך','שחור','M',1,50]]]].map(([id,name,phone,status,l])=>{const lines=l.map(([item,name,color,size,qty,price])=>({item,name,color,size,qty,price}));return{id,rid:'demo'+id,token:'demo'+id,at:new Date().toISOString(),name,phone,note:'',status,lines,total:lines.reduce((t,x)=>t+x.qty*x.price,0)}})};
-  const save=()=>{try{LS.set('demo4',d)}catch{}},put=(a,o)=>{const k=a.findIndex(x=>x.id===o.id);k<0?a.push(o):a[k]=o;save()},cp=x=>JSON.parse(JSON.stringify(x));
+  const save=()=>{try{LS.set('demo5',d)}catch{}},put=(a,o)=>{const k=a.findIndex(x=>x.id===o.id);k<0?a.push(o):a[k]=o;save()},cp=x=>JSON.parse(JSON.stringify(x));
   const now=new Date();
   return{flag:k=>!!d['f_'+k],setFlag:k=>{d['f_'+k]=1;save()},logo:()=>cp(d.logo||{img:'',pos:'center'}),setLogo:l=>{d.logo=l;save()},settings:()=>cp(d.settings),setSettings:o=>{d.settings=o;save()},items:()=>cp(d.items),putItem:(i,p)=>{(d.pics??={})[i.id]=p;put(d.items,i)},pics:id=>cp(d.pics?.[id]||{}),delItem:id=>{delete d.pics?.[id];d.items=d.items.filter(i=>i.id!==id);save()},orders:()=>cp(d.orders),putOrder:o=>put(d.orders,o),delOrder:id=>{d.orders=d.orders.filter(o=>o.id!==id);save()},nextId:()=>{const n=d.next++;save();return n},uuid:uid,now:()=>new Date().toISOString(),today:()=>[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-'),checkPassword:p=>p==='1234',newSession:()=>'demo',validSession:s=>s==='demo',dropSession(){}};
 }
@@ -167,7 +167,7 @@ function itemView(){
   const x=S.sel[i.id]??={color:i.colors[0]?.n||'',size:i.sizes.length===1?i.sizes[0]:'',qty:1},c=i.colors.find(c=>c.n===x.color),drawn=!c?.img&&!(c?.p)&&!i.img;
   return `<div class="w back">${btn('shop','כל הבגדים','o s')}</div><section>${hasV(i)&&drawn?`<div class="stage gal" id="gal">${i.views.map((v,k)=>`<div class="slide">${cvs(i,k,c,'',640).replace('<canvas','<canvas style="transform:scale('+((SCALE[x.size]||SCALE.XL)/SCALE.XL).toFixed(3)+')"')}</div>`).join('')}</div>${i.views.length>1?`<div class="flip"><div class="dots2">${i.views.map((v,k)=>`<button type="button" data-act="slide" data-arg="${k}" id="sl-${k}" aria-label="תמונה ${k+1}" aria-pressed="${(S.gk||0)===k}"></button>`).join('')}</div><span class="soft">החליקו הצידה כדי לסובב</span></div>`:''}`:`<div class="stage">${pic(i,c,x.size,S.shop.logo,x.back)}</div>`}${S.shop.logo?.img&&!BOTTOM.includes(i.kind)&&drawn&&!hasV(i)?`<div class="flip">${chip('side',i.id+'|0',!x.back,'מלפנים')}${chip('side',i.id+'|1',!!x.back,'מאחור')}</div>`:''}<div class="w item g"><div class="row sp" style="flex-wrap:nowrap"><h2>${esc(i.name)}</h2><span class="price">${nis(i.price)}</span></div>
   ${i.colors.length?`<div class="g" style="gap:8px"><p><b>צבע:</b> ${esc(x.color)}</p><div class="hs" id="hs-c">${i.colors.map(c=>`<button type="button" class="tile" data-act="color" data-arg="${esc(i.id+'|'+c.n)}" id="${esc('color-'+i.id+'|'+c.n)}" aria-pressed="${c.n===x.color}" aria-label="${esc(c.n)}"><span class="mini">${hasV(i)?cvs(i,0,c,'',156):garment(i.kind,c.h)}</span><span>${esc(c.n)}</span></button>`).join('')}</div></div>`:''}
-  ${i.sizes.length?`<div class="g" style="gap:8px"><p><b>מידה:</b> ${esc(x.size||'בחרו מידה')}</p>${i.sizes.includes('EE')?'<span class="soft">EE היא מידה בין XL ל־XXL</span>':''}<div class="hs">${i.sizes.map(z=>chip('size',i.id+'|'+z,z===x.size,esc(z))).join('')}</div>${x.size&&x.size!=='M'&&drawn&&!hasV(i)&&SCALE[x.size]?'<span class="soft">בציור, הקו המקווקו מראה מידה M להשוואה</span>':''}</div>`:''}
+  ${i.sizes.length?`<div class="g" style="gap:8px"><p><b>מידה:</b> ${esc(x.size||'בחרו מידה')}</p>${i.sizes.includes('EE')||i.sizes.includes('10')||i.sizes.includes('16')?`<span class="soft">${[i.sizes.some(z=>/^\d+$/.test(z))?'המספרים הם מידות ילדים':'',i.sizes.includes('EE')?'EE היא מידה בין XL ל־XXL':''].filter(Boolean).join('. ')}</span>`:''}<div class="hs">${i.sizes.map(z=>chip('size',i.id+'|'+z,z===x.size,esc(z))).join('')}</div>${x.size&&x.size!=='M'&&drawn&&!hasV(i)&&SCALE[x.size]?'<span class="soft">בציור, הקו המקווקו מראה מידה M להשוואה</span>':''}</div>`:''}
   <div class="row" style="flex-wrap:nowrap">${stepper('qty',i.id,x.qty)}<div style="flex:1">${btn('add','הוספה להזמנה','full',i.id)}</div></div>${x.err?`<p class="err" role="alert">${x.err}</p>`:''}</div></section>${bar()}`;
 }
 const stepper=(act,id,q)=>`<div class="step"><button type="button" data-act="${act}" data-arg="${esc(id)}|1" id="${act}p-${esc(id)}" aria-label="עוד אחד">+</button><b>${q}</b><button type="button" data-act="${act}" data-arg="${esc(id)}|-1" id="${act}m-${esc(id)}" aria-label="אחד פחות">−</button></div>`;
