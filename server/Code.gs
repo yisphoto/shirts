@@ -3,13 +3,15 @@ const ADMIN_PASSWORD = '';
 // ======================================================
 
 // הלוגיקה של ההזמנות. אותו קוד רץ בשרת (Apps Script) ובמצב ההדגמה.
+// הכיתות שאפשר לבחור בהזמנה
+const CLASSES = ["כיתת הרב עמיחי", "כיתת הרב עוזי", "כיתת הרב דוד", "כיתת הרב שמואל", "כיתת הרב רפאל", "כיתת הרב אפי", "כיתת הרב יצחק", "כיתת הרב מלכו", "כיתת הרב ישראל", "כיתת הרב אסף הקטנה", "כיתת הרב אסף הגדולה", "בוגר''צ"];
 function fail(m) { throw new Error('USER:' + m); }
 function clean(v, max) {
   return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().replace(/^[=+\-@'\s]+/, '').slice(0, max);
 }
 function isOpen(s, today) { return s.open !== false && !(s.deadline && today > s.deadline); }
 function publicOrder(o) {
-  return { id: o.id, token: o.token, name: o.name, lines: o.lines, total: o.total, status: o.status };
+  return { id: o.id, token: o.token, name: o.name, cls: o.cls || '', lines: o.lines, total: o.total, status: o.status };
 }
 // הפריטים מאדיב (מחירי הספק, כולל מע"מ). נטענים פעם אחת כשאין עדיין פריטים
 const SEED = [{"name": "חולצת טריקו קצרה 160 גרם", "price": 22, "kind": "tee", "sizes": ["S", "M", "L", "EE", "XXXL"], "colors": [{"n": "לבן", "h": "#ffffff"}, {"n": "שחור", "h": "#141414"}, {"n": "אפור אמריקאי", "h": "#b2b2b2"}, {"n": "כחול ים", "h": "#1d11ed"}, {"n": "בורדו", "h": "#8d3649"}, {"n": "ירוק בנטון", "h": "#347a44"}, {"n": "סגול כהה", "h": "#3a0176"}, {"n": "אדום", "h": "#f00001"}, {"n": "כחול כהה", "h": "#01004c"}, {"n": "ירוק כהה", "h": "#004101"}, {"n": "טורקיז", "h": "#247bb1"}, {"n": "כתום", "h": "#f77618"}, {"n": "צהוב", "h": "#f0dd1f"}, {"n": "לילך", "h": "#a699c7"}, {"n": "סגול חציל", "h": "#81007f"}, {"n": "ורוד בהיר", "h": "#ffacd6"}, {"n": "תכלת", "h": "#b1d6e8"}, {"n": "ירוק זית", "h": "#6e6d37"}, {"n": "אופוויט", "h": "#fbf8d5"}, {"n": "ורוד זועק", "h": "#ff0080"}, {"n": "חום", "h": "#743f2f"}, {"n": "מגב לוטר", "h": "#979677"}, {"n": "צהוב בננה", "h": "#fcfdaf"}, {"n": "ירוק תפוח", "h": "#c5e76c"}, {"n": "בז", "h": "#e7c28d"}, {"n": "אפור בטון", "h": "#918d8c"}, {"n": "אפור כהה אמריקאי", "h": "#6c6c67"}, {"n": "חום כאמל", "h": "#c78934"}], "src": "https://adiv.biz/product/28", "views": [{"src": "img/28-0.webp", "t": 1, "logo": [0.625, 0.26, 0.12]}, {"src": "img/28-1.webp", "t": 1}, {"src": "img/28-2.webp", "t": 1, "logo": [0.5, 0.36, 0.34]}, {"src": "img/28-3.webp", "t": 1}]}, {"name": "חולצת דרייפיט קצרה", "price": 20, "kind": "tee", "sizes": ["S", "M", "L", "EE", "XXXL"], "colors": [{"n": "לבן", "h": "#ffffff"}, {"n": "שחור", "h": "#141414"}, {"n": "כחול ים", "h": "#1d11ed"}, {"n": "בורדו", "h": "#8d3649"}, {"n": "אדום", "h": "#f00001"}, {"n": "כחול כהה", "h": "#01004c"}, {"n": "ירוק כהה", "h": "#004101"}, {"n": "טורקיז", "h": "#247bb1"}, {"n": "לילך", "h": "#a699c7"}, {"n": "ורוד בהיר", "h": "#ffacd6"}, {"n": "תכלת", "h": "#b1d6e8"}, {"n": "מגב לוטר", "h": "#979677"}, {"n": "צהוב בננה", "h": "#fcfdaf"}, {"n": "אפור בהיר", "h": "#a9a7a8"}, {"n": "צהוב זוהר", "h": "#f4fe49"}, {"n": "ורוד זוהר", "h": "#fd70ba"}, {"n": "ירוק זוהר", "h": "#54ee3e"}, {"n": "בז", "h": "#e7c28d"}, {"n": "ירוק תפוח", "h": "#c5e76c"}, {"n": "חום בהיר", "h": "#a15a19"}], "src": "https://adiv.biz/product/240", "views": [{"src": "img/240-0.webp", "t": 1, "logo": [0.63, 0.27, 0.12]}, {"src": "img/240-1.webp", "t": 1, "logo": [0.5, 0.36, 0.34]}]}, {"name": "חולצת טריקו כותנה שרוול ארוך", "price": 24, "kind": "long", "sizes": ["S", "M", "L", "EE"], "colors": [{"n": "לבן", "h": "#ffffff"}, {"n": "שחור", "h": "#141414"}, {"n": "אפור אמריקאי", "h": "#b2b2b2"}, {"n": "כחול כהה", "h": "#01004c"}, {"n": "ירוק כהה", "h": "#004101"}, {"n": "ירוק זית", "h": "#6e6d37"}, {"n": "מגב לוטר", "h": "#979677"}, {"n": "אפור בטון", "h": "#918d8c"}], "src": "https://adiv.biz/product/242", "views": [{"src": "img/242-0.webp", "t": 1, "logo": [0.62, 0.27, 0.11]}, {"src": "img/242-1.webp", "t": 1, "logo": [0.5, 0.35, 0.32]}]}, {"name": "חולצת דרייפיט שרוול ארוך", "price": 24, "kind": "long", "sizes": ["S", "M", "L", "EE", "XXXL"], "colors": [{"n": "לבן", "h": "#ffffff"}, {"n": "שחור", "h": "#141414"}, {"n": "כחול כהה", "h": "#01004c"}, {"n": "מגב לוטר", "h": "#979677"}], "src": "https://adiv.biz/product/1947", "views": [{"src": "img/1947-0.webp", "t": 1, "logo": [0.62, 0.26, 0.11]}, {"src": "img/1947-1.webp", "t": 1, "logo": [0.5, 0.35, 0.32]}]}, {"name": "גופיית חוף פתח רחב", "price": 22, "kind": "tank", "sizes": ["S", "M", "L", "EE"], "colors": [{"n": "לבן", "h": "#ffffff"}, {"n": "שחור", "h": "#141414"}, {"n": "בורדו", "h": "#8d3649"}, {"n": "כחול כהה", "h": "#01004c"}, {"n": "ירוק כהה", "h": "#004101"}, {"n": "מגב לוטר", "h": "#979677"}], "src": "https://adiv.biz/product/1852", "views": [{"src": "img/1852-0.webp", "t": 1, "logo": [0.585, 0.31, 0.1]}, {"src": "img/1852-1.webp", "t": 1, "logo": [0.5, 0.37, 0.28]}]}, {"name": "קפוצ'ון פרימיום עם כובע וכיס", "price": 57, "kind": "hoodie", "sizes": ["S", "M", "L", "EE", "XXXL"], "colors": [{"n": "לבן", "h": "#ffffff"}, {"n": "שחור", "h": "#141414"}, {"n": "אפור אמריקאי", "h": "#b2b2b2"}, {"n": "כחול ים", "h": "#1d11ed"}, {"n": "בורדו", "h": "#8d3649"}, {"n": "סגול כהה", "h": "#3a0176"}, {"n": "אדום", "h": "#f00001"}, {"n": "כחול כהה", "h": "#01004c"}, {"n": "ירוק כהה", "h": "#004101"}, {"n": "טורקיז", "h": "#247bb1"}, {"n": "סגול חציל", "h": "#81007f"}, {"n": "ורוד בהיר", "h": "#ffacd6"}, {"n": "תכלת", "h": "#b1d6e8"}, {"n": "חום", "h": "#743f2f"}, {"n": "מגב לוטר", "h": "#979677"}, {"n": "בז", "h": "#e7c28d"}, {"n": "ירוק זית בהיר", "h": "#9a9a62"}, {"n": "אפור בטון", "h": "#918d8c"}, {"n": "אבן בהיר", "h": "#d8d0c0"}], "src": "https://adiv.biz/product/48", "views": [{"src": "img/48-0.webp", "t": 1, "logo": [0.645, 0.34, 0.1]}, {"src": "img/48-1.webp", "t": 1, "logo": [0.5, 0.47, 0.3]}]}, {"name": "קפוצ'ון רוכסן פרימיום עם כובע וכיס", "price": 65, "kind": "zip", "sizes": ["S", "M", "L", "EE", "XXXL"], "colors": [{"n": "לבן", "h": "#ffffff"}, {"n": "שחור", "h": "#141414"}, {"n": "אפור אמריקאי", "h": "#b2b2b2"}, {"n": "כחול כהה", "h": "#01004c"}, {"n": "בז", "h": "#e7c28d"}, {"n": "אפור בטון", "h": "#918d8c"}], "src": "https://adiv.biz/product/49", "views": [{"src": "img/49-0.webp", "t": 1, "logo": [0.655, 0.34, 0.1]}, {"src": "img/49-1.webp", "t": 1, "logo": [0.5, 0.47, 0.3]}]}, {"name": "סווטשירט פרימיום ללא כובע וכיס", "price": 47, "kind": "crew", "sizes": ["S", "M", "L", "EE"], "colors": [{"n": "לבן", "h": "#ffffff"}, {"n": "שחור", "h": "#141414"}, {"n": "אפור אמריקאי", "h": "#b2b2b2"}, {"n": "כחול ים", "h": "#1d11ed"}, {"n": "בורדו", "h": "#8d3649"}, {"n": "סגול כהה", "h": "#3a0176"}, {"n": "אדום", "h": "#f00001"}, {"n": "כחול כהה", "h": "#01004c"}, {"n": "ירוק כהה", "h": "#004101"}, {"n": "טורקיז", "h": "#247bb1"}, {"n": "סגול חציל", "h": "#81007f"}, {"n": "מגב לוטר", "h": "#979677"}], "src": "https://adiv.biz/product/47", "views": [{"src": "img/47-0.webp", "t": 1, "logo": [0.63, 0.27, 0.11]}, {"src": "img/47-1.webp", "t": 1, "logo": [0.5, 0.36, 0.32]}]}, {"name": "מיקרו פליז אדיב", "price": 69, "kind": "fleece", "sizes": ["S", "M", "L", "XL", "XXL"], "colors": [{"n": "שחור", "h": "#141414"}], "src": "https://adiv.biz/product/2111", "views": [{"src": "img/2111-0.webp", "t": 0, "logo": [0.64, 0.31, 0.1]}, {"src": "img/2111-1.webp", "t": 0, "logo": [0.5, 0.36, 0.3]}]}, {"name": "מכנס דרייפיט משולב", "price": 20, "kind": "shorts", "sizes": ["S", "M", "L", "EE"], "colors": [{"n": "משולב", "h": "#262626"}], "src": "https://adiv.biz/product/241", "views": [{"src": "img/241-0.webp", "t": 0, "logo": [0.66, 0.36, 0.1]}]}, {"name": "מכנס ריצה פרימיום עם טייץ", "price": 50, "kind": "tights", "sizes": ["S", "M", "L", "XL", "XXL"], "colors": [{"n": "שחור", "h": "#141414"}], "src": "https://adiv.biz/product/2126", "views": [{"src": "img/2126-0.webp", "t": 0, "logo": [0.66, 0.33, 0.1]}]}, {"name": "מכנס טרנינג ארוך", "price": 50, "kind": "pants", "sizes": ["S", "M", "L", "EE"], "colors": [{"n": "שחור", "h": "#141414"}, {"n": "אפור אמריקאי", "h": "#b2b2b2"}, {"n": "כחול כהה", "h": "#01004c"}], "src": "https://adiv.biz/product/54", "views": [{"src": "img/54-0.webp", "t": 1, "logo": [0.6, 0.22, 0.08]}, {"src": "img/54-1.webp", "t": 1}]}];
@@ -40,6 +42,8 @@ function core(store, q) {
       const name = clean(q.name, 60), phone = String(q.phone || '').replace(/\D/g, '').replace(/^972/, '0').slice(0, 15);
       if (name.length < 2) fail('חסר שם מלא');
       if (!/^0\d{8,9}$/.test(phone)) fail('מספר הטלפון לא תקין');
+      const cls = String(q.cls || '');
+      if (!CLASSES.includes(cls)) fail('בחרו כיתה');
       if (!Array.isArray(q.lines) || !q.lines.length || q.lines.length > 30) fail('הסל ריק');
       const items = store.items();
       const lines = q.lines.map(l => {
@@ -53,7 +57,7 @@ function core(store, q) {
       });
       const total = Math.round(lines.reduce((t, l) => t + l.qty * l.price, 0) * 100) / 100;
       if (total !== q.total) fail('המחיר התעדכן. רעננו את הדף ובדקו שוב');
-      const o = { id: store.nextId(), rid, token: store.uuid(), at: store.now(), name, phone, note: clean(q.note, 300), lines, total, status: 'pending' };
+      const o = { id: store.nextId(), rid, token: store.uuid(), at: store.now(), name, phone, cls, note: clean(q.note, 300), lines, total, status: 'claimed' };
       store.putOrder(o);
       return publicOrder(o);
     }
@@ -129,7 +133,7 @@ function core(store, q) {
 }
 
 // ----- אחסון ב-Google Sheets. הסקריפט חייב להיות מחובר לגיליון (תוספים > Apps Script) -----
-const ORDER_HEAD = ['מספר', 'תאריך', 'שם', 'טלפון', 'פירוט', 'סכום', 'סטטוס', 'הערה', 'נתונים (לא לערוך)'];
+const ORDER_HEAD = ['מספר', 'תאריך', 'שם', 'טלפון', 'פירוט', 'סכום', 'סטטוס', 'הערה', 'נתונים (לא לערוך)', 'כיתה'];
 const ITEM_HEAD = ['מזהה', 'שם', 'מחיר', 'נתונים (לא לערוך)', 'תמונה'].concat(Array.from({ length: 30 }, (_, k) => 'תמונת צבע ' + (k + 1)));
 const READ_ONLY = ['pics', 'mine'];
 function cfg_() {
@@ -172,7 +176,7 @@ function sessions_(p) {
 }
 function store_() {
   const p = PropertiesService.getScriptProperties();
-  const O = () => sheet_('הזמנות', ORDER_HEAD), I = () => sheet_('פריטים', ITEM_HEAD);
+  const O = () => { const sh = sheet_('הזמנות', ORDER_HEAD); if (sh.getRange(1, 10).getValue() !== 'כיתה') sh.getRange(1, 10).setValue('כיתה').setFontWeight('bold'); return sh; }, I = () => sheet_('פריטים', ITEM_HEAD);
   return {
     settings: () => JSON.parse(p.getProperty('settings') || '{"title":"הזמנת חולצות","intro":"","payLink":"","payPhone":"","open":true,"deadline":""}'),
     setSettings: o => p.setProperty('settings', JSON.stringify(o)),
@@ -188,8 +192,8 @@ function store_() {
     },
     delItem: id => del_(I(), id),
     orders: () => rows_(O(), 9).filter(r => r[8]).map(r => JSON.parse(r[8])),
-    putOrder: o => put_(O(), 9, o.id, [String(o.id), Utilities.formatDate(new Date(o.at), 'Asia/Jerusalem', 'dd/MM/yyyy HH:mm'), o.name, o.phone,
-      o.lines.map(l => [l.name, l.color, l.size].filter(Boolean).join(' ') + ' x' + l.qty).join(', '), String(o.total), STATUS_HE[o.status], o.note, JSON.stringify(o)]),
+    putOrder: o => put_(O(), 10, o.id, [String(o.id), Utilities.formatDate(new Date(o.at), 'Asia/Jerusalem', 'dd/MM/yyyy HH:mm'), o.name, o.phone,
+      o.lines.map(l => [l.name, l.color, l.size].filter(Boolean).join(' ') + ' x' + l.qty).join(', '), String(o.total), STATUS_HE[o.status], o.note, JSON.stringify(o), o.cls || '']),
     delOrder: id => del_(O(), id),
     nextId: () => { const n = Number(p.getProperty('lastId') || 100) + 1; p.setProperty('lastId', String(n)); return n; },
     uuid: () => Utilities.getUuid(),

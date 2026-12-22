@@ -45,7 +45,7 @@ header.top{padding-block:28px 18px;border-bottom:1px solid var(--line)}header.to
 .li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-block:12px;border-bottom:1px solid var(--line)}
 .big{font:600 52px/1 Rubik,sans-serif}.pad{padding-block:26px 40px}
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}.tabs button{min-height:52px;border:0;border-bottom:4px solid transparent;background:none;padding:4px}.tabs [aria-pressed=true]{font-weight:700;border-color:var(--blue)}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stats button{border:0;border-radius:12px;background:var(--panel);padding:12px 6px;text-align:center}.stats b{display:block;font:600 30px/1.2 Rubik,sans-serif}.stats [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--blue)}
+.grp{padding-top:18px;color:var(--blue)}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stats button{border:0;border-radius:12px;background:var(--panel);padding:12px 6px;text-align:center}.stats b{display:block;font:600 30px/1.2 Rubik,sans-serif}.stats [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--blue)}
 .ord{padding-block:16px;border-bottom:1px solid var(--line);display:grid;gap:8px}
 .th{width:64px;height:64px;border-radius:10px;background:var(--field);flex:none;object-fit:contain}
 table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:9px 4px;border-bottom:1px solid var(--line)}td:last-child{font-weight:700}
@@ -53,7 +53,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:9px 4px
 <div id="app"><div class="w pad">טוען…</div></div>
 <div id="toast" role="status"></div>
 <script src="config.js?v=2"></script>
-<script src="core.js?v=2"></script>
+<script src="core.js?v=3"></script>
 <script>
 {
 const $=s=>document.querySelector(s),app=$('#app');
@@ -66,7 +66,8 @@ const COLORS=[["לבן", "#ffffff"], ["שחור", "#141414"], ["אפור אמר�
 const SIZES=['XS','S','M','L','XL','EE','XXL','XXXL','4XL'];
 const SCALE={XS:.86,S:.89,M:.93,L:.97,XL:1,EE:1.02,XXL:1.05,XXXL:1.09,'4XL':1.12};
 const KINDS={tee:'חולצה קצרה',long:'שרוול ארוך',crew:'סווטשירט',tank:'גופייה',hoodie:"קפוצ'ון",zip:"קפוצ'ון רוכסן",fleece:'פליז',shorts:'מכנס קצר',tights:'מכנס עם טייץ',pants:'מכנס ארוך'};
-const ST={pending:'לא שילמו',claimed:'לאישור',paid:'שילמו'};
+const ST={pending:'לאישור',claimed:'לאישור',paid:'שילמו'};
+const CLS=typeof CLASSES!=='undefined'?CLASSES:["כיתת הרב עמיחי", "כיתת הרב עוזי", "כיתת הרב דוד", "כיתת הרב שמואל", "כיתת הרב רפאל", "כיתת הרב אפי", "כיתת הרב יצחק", "כיתת הרב מלכו", "כיתת הרב ישראל", "כיתת הרב אסף הקטנה", "כיתת הרב אסף הגדולה", "בוגר''צ"];
 
 /* demo data */
 const pick=(...n)=>COLORS.filter(c=>n.includes(c[0])).map(c=>({n:c[0],h:c[1]}));
@@ -90,7 +91,7 @@ async function call(a,q={}){
 const adm=async(a,q={})=>{try{return await call(a,{...q,session:LS.get('session','')})}catch(e){if(e.message==='צריך להתחבר מחדש'){LS.set('session','');S.adm=null;S.err='';render()}throw e}};
 
 /* state */
-const S={shop:null,pics:{},view:'shop',cart:LS.get('cart',[]),sel:{},who:LS.get('who',{name:'',phone:'',note:''}),order:null,err:'',busy:false,adm:null,tab:'orders',fil:'claimed',q:'',ed:null,set:null,del:''};
+const S={shop:null,pics:{},view:'shop',cart:LS.get('cart',[]),sel:{},who:LS.get('who',{name:'',phone:'',cls:'',note:''}),order:null,err:'',busy:false,adm:null,tab:'orders',fil:'claimed',sort:'time',q:'',ed:null,set:null,del:''};
 const saveCart=()=>{LS.set('cart',S.cart);LS.set('rid','')};
 const sum=()=>Math.round(S.cart.reduce((t,l)=>{const i=S.shop.items.find(x=>x.id===l.item);return t+(i?i.price*l.qty:0)},0)*100)/100;
 let tt;const toast=m=>{$('#toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',3500)};
@@ -173,20 +174,20 @@ const stepper=(act,id,q)=>`<div class="step"><button type="button" data-act="${a
 function cartView(){
   const w=S.who;
   return `<div class="w pad g">${btn('shop','חזרה לבגדים','o s')}<h2>ההזמנה שלך</h2><div>${S.cart.map((l,k)=>{const i=S.shop.items.find(x=>x.id===l.item);return i?`<div class="li"><div><b>${esc(i.name)}</b><div class="soft">${desc(l)}</div><div>${nis(i.price*l.qty)}</div></div>${stepper('line',k,l.qty)}</div>`:''}).join('')||'<p>אין עדיין פריטים בהזמנה.</p>'}</div>
-  <form id="send" class="g" novalidate>${inp('w-name','שם מלא',w.name,'data-who="name" autocomplete="name" maxlength="60"')}${inp('w-phone','טלפון',w.phone,'data-who="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right"')}${inp('w-note','הערה (לא חובה)',w.note,'data-who="note" maxlength="300"')}
-  ${err()}<button class="b full" ${S.busy||!S.cart.length?'disabled':''}>${S.busy?'שולח…':'המשך לתשלום, '+nis(sum())}</button></form></div>`;
+  <form id="send" class="g" novalidate>${inp('w-name','שם מלא',w.name,'data-who="name" autocomplete="name" maxlength="60"')}${inp('w-phone','טלפון',w.phone,'data-who="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right"')}<label class="f">כיתה<select id="w-cls" data-who="cls"><option value="">בחרו כיתה</option>${CLS.map(c=>`<option ${w.cls===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label>${inp('w-note','הערה (לא חובה)',w.note,'data-who="note" maxlength="300"')}
+  ${err()}<button class="b full" ${S.busy||!S.cart.length?'disabled':''}>${S.busy?'שולח…':'לתשלום · '+nis(sum())}</button></form></div>`;
 }
 function payView(){
   const o=S.order,s=S.shop.settings;
   const lines=`<div>${o.lines.map(l=>`<div class="li"><div><b>${esc(l.name)}</b><div class="soft">${desc(l)}</div></div><span>${l.qty} × ${nis(l.price)}</span></div>`).join('')}</div>`;
   const back=btn('shop','הזמנה נוספת','o full');
-  if(o.status!=='pending')return `<header class="top"><div class="w g"><h1>${o.status==='paid'?'התשלום אושר':'תודה, קיבלנו'}</h1><p>${o.status==='paid'?'ההזמנה שלך נכנסה.':'ההזמנה תיכנס סופית אחרי שהמארגן יוודא שהתשלום הגיע.'}</p></div></header><div class="w pad g"><h2>הזמנה ${esc(o.id)}</h2>${lines}<p><b>סך הכול ${nis(o.total)}</b></p>${back}</div>`;
+  if(o.status==='paid')return `<header class="top"><div class="w g"><h1>התשלום אושר</h1><p>ההזמנה שלך נכנסה.</p></div></header><div class="w pad g"><h2>הזמנה ${esc(o.id)}</h2>${lines}<p><b>סך הכול ${nis(o.total)}</b></p>${back}</div>`;
   return `<header class="top"><div class="w g"><p>הזמנה ${esc(o.id)} נשמרה. נשאר לשלם בביט:</p><div class="big">${nis(o.total)}</div></div></header><div class="w pad g">
   ${s.payLink?`<a class="b full" href="${esc(s.payLink)}" target="_blank" rel="noopener">מעבר לתשלום בביט</a>`:''}
   ${s.payPhone?`<div class="row sp"><p>${s.payLink?'או בביט למספר':'משלמים בביט למספר'} <b dir="ltr">${esc(s.payPhone)}</b></p>${btn('copy','העתקת המספר','o s',s.payPhone,'cp')}</div>`:''}
   ${!s.payLink&&!s.payPhone?'<p>המארגן ישלח לכם את פרטי התשלום.</p>':''}
   <p>בהערה בביט כתבו: <b>הזמנה ${esc(o.id)}</b></p>${err()}
-  ${btn('claim',S.busy?'שולח…':'שילמתי','full')}<p class="soft">לוחצים רק אחרי שהעברתם את הכסף. בלי תשלום ההזמנה לא נכנסת.</p>${lines}${back}</div>`;
+  <p class="soft">ההזמנה תיכנס סופית אחרי שהמארגן יוודא שהתשלום הגיע.</p>${lines}${back}</div>`;
 }
 
 /* admin */
@@ -196,16 +197,19 @@ function adminView(){
   if(!S.adm)return `<div class="w pad g">${S.err?err()+btn('reload','לנסות שוב'):'<p>טוען הזמנות…</p>'}</div>`;
   return `<nav class="tabs">${[['orders','הזמנות'],['sum','לספק'],['items','פריטים'],['set','הגדרות']].map(([k,t])=>`<button type="button" data-act="tab" data-arg="${k}" id="tab-${k}" aria-pressed="${S.tab===k}">${t}</button>`).join('')}</nav><div class="w pad g">${{orders:ordersTab,sum:sumTab,items:itemsTab,set:setTab}[S.tab]()}</div>`;
 }
-const found=()=>S.adm.orders.filter(o=>S.q?(o.name+' '+o.phone+' '+o.id).includes(S.q.trim()):o.status===S.fil).sort((a,b)=>b.id-a.id);
+const stOf=o=>o.status==='paid'?'paid':'claimed',ci=o=>{const k=CLS.indexOf(o.cls);return k<0?99:k};
+const found=()=>S.adm.orders.filter(o=>S.q?(o.name+' '+o.phone+' '+o.id+' '+(o.cls||'')).includes(S.q.trim()):stOf(o)===S.fil).sort((a,b)=>S.sort==='name'?a.name.localeCompare(b.name,'he'):S.sort==='cls'?ci(a)-ci(b)||a.name.localeCompare(b.name,'he'):b.id-a.id);
 function ordersTab(){
   const O=S.adm.orders,paid=O.filter(o=>o.status==='paid');
   return `<div class="row sp"><p>שולמו <b>${nis(paid.reduce((t,o)=>t+o.total,0))}</b> מתוך ${nis(O.reduce((t,o)=>t+o.total,0))}</p>${btn('reload','רענון','o s')}</div>
-  <div class="stats">${['claimed','pending','paid'].map(k=>`<button type="button" data-act="fil" data-arg="${k}" id="fil-${k}" aria-pressed="${!S.q&&S.fil===k}"><b>${O.filter(o=>o.status===k).length}</b>${ST[k]}</button>`).join('')}</div>
+  <div class="stats">${['claimed','paid'].map(k=>`<button type="button" data-act="fil" data-arg="${k}" id="fil-${k}" aria-pressed="${!S.q&&S.fil===k}"><b>${O.filter(o=>stOf(o)===k).length}</b>${ST[k]}</button>`).join('')}</div>
+  <div class="row"><span class="soft">מיון:</span><div class="chips">${[['time','זמן'],['name','שם'],['cls','כיתה']].map(([k,t])=>chip('sort',k,S.sort===k,t)).join('')}</div></div>
   <input id="q" class="inp" type="search" placeholder="חיפוש לפי שם, טלפון או מספר הזמנה" aria-label="חיפוש הזמנה" value="${esc(S.q)}"><div id="list">${ordList()}</div>`;
 }
 function ordList(){
-  return found().map(o=>`<article class="ord"><div class="row sp" style="flex-wrap:nowrap"><h3>${esc(o.name)}</h3><b>${nis(o.total)}</b></div><div class="soft">הזמנה ${esc(o.id)}, ${new Date(o.at).toLocaleDateString('he-IL')}, <span dir="ltr">${esc(o.phone)}</span>${S.q?', '+ST[o.status]:''}</div><div>${o.lines.map(l=>`${l.qty} × ${esc(l.name)} ${desc(l)}`).join('<br>')}</div>${o.note?`<div class="soft">הערה: ${esc(o.note)}</div>`:''}
-  <div class="row">${o.status==='paid'?btn('st','ביטול האישור','o s',o.id+'|pending'):btn('st','התשלום הגיע','s',o.id+'|paid')+(o.status==='claimed'?btn('st','לא הגיע','o s',o.id+'|pending'):`<a class="b o s" target="_blank" rel="noopener" href="${esc('https://wa.me/972'+o.phone.replace(/^0/,'')+'?text='+encodeURIComponent(`היי ${o.name}, הזמנה ${o.id} (${nis(o.total)}) עוד מחכה לתשלום בביט. אחרי התשלום היא תיכנס להזמנה.`))}">תזכורת בוואטסאפ</a>`)}${S.del==='o'+o.id?btn('delOrder','למחוק לתמיד?','r s',o.id):btn('ask','מחיקה','r s','o'+o.id)}</div></article>`).join('')||`<p class="pad">${S.q?'לא נמצאה הזמנה כזאת.':{claimed:'אין הזמנות שמחכות לאישור.',pending:'אין מי שחייב תשלום.',paid:'עדיין אין הזמנות ששולמו.'}[S.fil]}</p>`;
+  let last=null;
+  return found().map(o=>{const head=S.sort==='cls'&&o.cls!==last?`<h3 class="grp">${esc(o.cls||'בלי כיתה')}</h3>`:'';last=o.cls;return head+`<article class="ord"><div class="row sp" style="flex-wrap:nowrap"><h3>${esc(o.name)}</h3><b>${nis(o.total)}</b></div><div class="soft">הזמנה ${esc(o.id)}, ${new Date(o.at).toLocaleDateString('he-IL')}, <span dir="ltr">${esc(o.phone)}</span>${S.q?', '+ST[o.status]:''}</div>${o.cls?`<div><b>${esc(o.cls)}</b></div>`:''}<div>${o.lines.map(l=>`${l.qty} × ${esc(l.name)} ${desc(l)}`).join('<br>')}</div>${o.note?`<div class="soft">הערה: ${esc(o.note)}</div>`:''}
+  <div class="row">${o.status==='paid'?btn('st','ביטול האישור','o s',o.id+'|claimed'):btn('st','התשלום הגיע','s',o.id+'|paid')+(`<a class="b o s" target="_blank" rel="noopener" href="${esc('https://wa.me/972'+o.phone.replace(/^0/,'')+'?text='+encodeURIComponent(`היי ${o.name}, הזמנה ${o.id} (${nis(o.total)}) עוד לא שולמה. אפשר לשלם בביט, ואחרי התשלום היא תיכנס להזמנה.`))}">תזכורת בוואטסאפ</a>`)}${S.del==='o'+o.id?btn('delOrder','למחוק לתמיד?','r s',o.id):btn('ask','מחיקה','r s','o'+o.id)}</div></article>`}).join('')||`<p class="pad">${S.q?'לא נמצאה הזמנה כזאת.':{claimed:'אין הזמנות שמחכות לאישור.',paid:'עדיין אין הזמנות ששולמו.'}[S.fil]}</p>`;
 }
 function tally(){
   const m={};for(const o of S.adm.orders)if(o.status==='paid')for(const l of o.lines){const k=JSON.stringify([l.name,l.color,l.size]);m[k]=(m[k]||0)+l.qty}
@@ -271,7 +275,7 @@ const A={
   copy,
   claim(){run(async()=>{S.order=await call('claim',{token:S.order.token});scrollTo(0,0)})},
   openOrder(t){run(async()=>{try{S.order=await call('mine',{token:t});go('pay')}catch(e){toast(e.message);if(e.message==='ההזמנה לא נמצאה')LS.set('mine',LS.get('mine',[]).filter(m=>m.token!==t))}})},
-  reload:loadAdm,tab(k){S.tab=k;S.err='';S.ed=S.set=null;S.del='';render(1)},fil(k){S.fil=k;S.q='';S.del='';render()},ask(a){S.del=a;render()},
+  reload:loadAdm,tab(k){S.tab=k;S.err='';S.ed=S.set=null;S.del='';render(1)},fil(k){S.fil=k;S.q='';S.del='';render()},sort(k){S.sort=k;render()},ask(a){S.del=a;render()},
   async st(a){const[id,st]=a.split('|'),o=S.adm.orders.find(x=>x.id===+id),old=o.status;o.status=st;render();toast(st==='paid'?'סומן כשולם':'סומן כלא שולם');try{await adm('status',{id:+id,status:st})}catch(e){o.status=old;toast('לא נשמר: '+e.message);if(isAdm())render()}},
   delOrder(id){run(async()=>{await adm('delOrder',{id:+id});S.adm.orders=S.adm.orders.filter(o=>o.id!==+id);S.del='';toast('ההזמנה נמחקה')}).then(()=>S.err&&toast(S.err))},
   copySum(){copy(tally().map(r=>r.slice(0,3).filter(Boolean).join(', ')+': '+r[3]).join('\n'))},
@@ -314,7 +318,7 @@ app.addEventListener('change',async e=>{
 });
 app.addEventListener('submit',e=>{e.preventDefault();
   if(e.target.id==='login'){const password=$('#pw').value;return run(async()=>{LS.set('session',(await call('login',{password})).session);S.adm=await adm('admin')})}
-  run(async()=>{const w=S.who;if(w.name.trim().length<2)throw new Error('חסר שם מלא');if(!/^(0|972)\d{8,9}$/.test(w.phone.replace(/\D/g,'')))throw new Error('מספר הטלפון לא תקין');
+  run(async()=>{const w=S.who;if(w.name.trim().length<2)throw new Error('חסר שם מלא');if(!/^(0|972)\d{8,9}$/.test(w.phone.replace(/\D/g,'')))throw new Error('מספר הטלפון לא תקין');if(!w.cls)throw new Error('בחרו כיתה');
     let rid=LS.get('rid','');if(!rid){rid=uid();LS.set('rid',rid)}
     const o=await call('order',{rid,...w,lines:S.cart,total:sum()});LS.set('mine',[...LS.get('mine',[]),{id:o.id,token:o.token}]);S.order=o;S.cart=[];saveCart();w.note='';LS.set('who',w);location.replace('#pay')})});
 function go(h){S.inApp=true;if(location.hash.slice(1)===h)route();else location.hash=h}
