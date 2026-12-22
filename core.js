@@ -1,6 +1,8 @@
 // הלוגיקה של ההזמנות. אותו קוד רץ בשרת (Apps Script) ובמצב ההדגמה.
 // הכיתות שאפשר לבחור בהזמנה
 const CLASSES = ["כיתת הרב עמיחי", "כיתת הרב עוזי", "כיתת הרב דוד", "כיתת הרב שמואל", "כיתת הרב רפאל", "כיתת הרב אפי", "כיתת הרב יצחק", "כיתת הרב מלכו", "כיתת הרב ישראל", "כיתת הרב אסף הקטנה", "כיתת הרב אסף הגדולה", "בוגר''צ"];
+// גוונים של הצבעים באדיב, לפי השם
+const COLOR_HEX = {"לבן": "#ffffff", "שחור": "#141414", "אפור אמריקאי": "#b2b2b2", "כחול ים": "#1d11ed", "בורדו": "#8d3649", "ירוק בנטון": "#347a44", "סגול כהה": "#3a0176", "אדום": "#f00001", "כחול כהה": "#01004c", "ירוק כהה": "#004101", "טורקיז": "#247bb1", "כתום": "#f77618", "צהוב": "#f0dd1f", "לילך": "#a699c7", "סגול חציל": "#81007f", "ורוד בהיר": "#ffacd6", "תכלת": "#b1d6e8", "ירוק זית": "#6e6d37", "אופוויט": "#fbf8d5", "ורוד זועק": "#ff0080", "חום": "#743f2f", "מגב לוטר": "#979677", "צהוב בננה": "#fcfdaf", "ירוק תפוח": "#c5e76c", "בז": "#e7c28d", "אפור בטון": "#918d8c", "אפור כהה אמריקאי": "#6c6c67", "חום כאמל": "#c78934", "אפור בהיר": "#a9a7a8", "צהוב זוהר": "#f4fe49", "ורוד זוהר": "#fd70ba", "ירוק זוהר": "#54ee3e", "חום בהיר": "#a15a19", "ירוק זית בהיר": "#9a9a62", "אבן בהיר": "#d8d0c0", "משולב": "#262626"};
 function fail(m) { throw new Error('USER:' + m); }
 function clean(v, max) {
   return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().replace(/^[=+\-@'\s]+/, '').slice(0, max);
@@ -96,6 +98,7 @@ function core(store, q) {
     case 'saveItem': {
       const i = q.item || {}, price = Math.round(Number(i.price) * 100) / 100;
       const okImg = v => v.length <= 48000 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v);
+      const okView = v => v.length <= 49000 && /^data:image\/(webp|png);base64,[A-Za-z0-9+\/=]+$/.test(v);
       const old = i.id ? store.pics(String(i.id)) : {}, pics = {};
       const it = { id: clean(i.id, 60) || store.uuid(), name: clean(i.name, 60), price, active: i.active !== false,
         kind: ['tee', 'long', 'crew', 'tank', 'hoodie', 'zip', 'fleece', 'shorts', 'tights', 'pants'].includes(i.kind) ? i.kind : 'tee',
@@ -103,7 +106,7 @@ function core(store, q) {
         sizes: [...new Set((i.sizes || []).map(x => clean(x, 20)).filter(Boolean))].slice(0, 40),
         colors: (i.colors || []).map(c => ({ n: clean(c.n, 30), h: /^#[0-9a-f]{6}$/i.test(c.h) ? c.h : '#888888' })).filter((c, k, a) => c.n && a.findIndex(d => d.n === c.n) === k).slice(0, 30),
         img: String(i.img || ''),
-        views: (Array.isArray(i.views) ? i.views : []).filter(v => v && /^img\/[\w-]+\.webp$/.test(v.src)).slice(0, 8)
+        views: (Array.isArray(i.views) ? i.views : []).filter(v => v && /^(img\/[\w-]+\.webp|cell:[0-3])$/.test(v.src)).slice(0, 4)
           .map(v => Object.assign({ src: v.src, t: v.t ? 1 : 0 }, Array.isArray(v.logo) && v.logo.length === 3 && v.logo.every(n => typeof n === 'number' && n >= 0 && n <= 1) ? { logo: v.logo } : {})) };
       if (!it.name) fail('חסר שם לפריט');
       if (i.price === '' || i.price == null || !(price >= 0 && price <= 100000)) fail('חסר מחיר תקין');
@@ -114,10 +117,23 @@ function core(store, q) {
         if (v && !okImg(v)) fail('התמונה של ' + c.n + ' לא תקינה');
         if (v) { pics[c.n] = v; c.p = 1; }
       });
+      // תמונות זווית שמורות בגיליון (מייבוא מאדיב או מהעלאה)
+      const vd = i.viewData || {};
+      it.views = it.views.filter(v => {
+        if (!v.src.startsWith('cell:')) return true;
+        const k = v.src.slice(5), d = vd[k] === undefined ? old['__v' + k] || '' : String(vd[k] || '');
+        if (d && !okView(d)) fail('תמונת הזווית לא תקינה');
+        if (d) pics['__v' + k] = d;
+        return !!d;
+      });
       store.putItem(it, pics);
       return it;
     }
     case 'delItem': store.delItem(q.id); return {};
+    case 'moveItem': store.moveItem(String(q.id), q.dir < 0 ? -1 : 1); return {};
+    case 'adivList': return store.adivList();
+    case 'adivProduct': return store.adivProduct(String(Math.floor(Number(q.id)) || ''));
+    case 'adivImg': return store.adivImg(String(q.url || ''));
     case 'saveSettings': {
       const n = q.settings || {}, link = String(n.payLink || '').trim();
       if (link && !/^https:\/\/[^\s"'<>]+$/.test(link)) fail('קישור התשלום צריך להתחיל ב־https://');

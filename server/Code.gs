@@ -5,6 +5,8 @@ const ADMIN_PASSWORD = '';
 // הלוגיקה של ההזמנות. אותו קוד רץ בשרת (Apps Script) ובמצב ההדגמה.
 // הכיתות שאפשר לבחור בהזמנה
 const CLASSES = ["כיתת הרב עמיחי", "כיתת הרב עוזי", "כיתת הרב דוד", "כיתת הרב שמואל", "כיתת הרב רפאל", "כיתת הרב אפי", "כיתת הרב יצחק", "כיתת הרב מלכו", "כיתת הרב ישראל", "כיתת הרב אסף הקטנה", "כיתת הרב אסף הגדולה", "בוגר''צ"];
+// גוונים של הצבעים באדיב, לפי השם
+const COLOR_HEX = {"לבן": "#ffffff", "שחור": "#141414", "אפור אמריקאי": "#b2b2b2", "כחול ים": "#1d11ed", "בורדו": "#8d3649", "ירוק בנטון": "#347a44", "סגול כהה": "#3a0176", "אדום": "#f00001", "כחול כהה": "#01004c", "ירוק כהה": "#004101", "טורקיז": "#247bb1", "כתום": "#f77618", "צהוב": "#f0dd1f", "לילך": "#a699c7", "סגול חציל": "#81007f", "ורוד בהיר": "#ffacd6", "תכלת": "#b1d6e8", "ירוק זית": "#6e6d37", "אופוויט": "#fbf8d5", "ורוד זועק": "#ff0080", "חום": "#743f2f", "מגב לוטר": "#979677", "צהוב בננה": "#fcfdaf", "ירוק תפוח": "#c5e76c", "בז": "#e7c28d", "אפור בטון": "#918d8c", "אפור כהה אמריקאי": "#6c6c67", "חום כאמל": "#c78934", "אפור בהיר": "#a9a7a8", "צהוב זוהר": "#f4fe49", "ורוד זוהר": "#fd70ba", "ירוק זוהר": "#54ee3e", "חום בהיר": "#a15a19", "ירוק זית בהיר": "#9a9a62", "אבן בהיר": "#d8d0c0", "משולב": "#262626"};
 function fail(m) { throw new Error('USER:' + m); }
 function clean(v, max) {
   return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().replace(/^[=+\-@'\s]+/, '').slice(0, max);
@@ -100,6 +102,7 @@ function core(store, q) {
     case 'saveItem': {
       const i = q.item || {}, price = Math.round(Number(i.price) * 100) / 100;
       const okImg = v => v.length <= 48000 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v);
+      const okView = v => v.length <= 49000 && /^data:image\/(webp|png);base64,[A-Za-z0-9+\/=]+$/.test(v);
       const old = i.id ? store.pics(String(i.id)) : {}, pics = {};
       const it = { id: clean(i.id, 60) || store.uuid(), name: clean(i.name, 60), price, active: i.active !== false,
         kind: ['tee', 'long', 'crew', 'tank', 'hoodie', 'zip', 'fleece', 'shorts', 'tights', 'pants'].includes(i.kind) ? i.kind : 'tee',
@@ -107,7 +110,7 @@ function core(store, q) {
         sizes: [...new Set((i.sizes || []).map(x => clean(x, 20)).filter(Boolean))].slice(0, 40),
         colors: (i.colors || []).map(c => ({ n: clean(c.n, 30), h: /^#[0-9a-f]{6}$/i.test(c.h) ? c.h : '#888888' })).filter((c, k, a) => c.n && a.findIndex(d => d.n === c.n) === k).slice(0, 30),
         img: String(i.img || ''),
-        views: (Array.isArray(i.views) ? i.views : []).filter(v => v && /^img\/[\w-]+\.webp$/.test(v.src)).slice(0, 8)
+        views: (Array.isArray(i.views) ? i.views : []).filter(v => v && /^(img\/[\w-]+\.webp|cell:[0-3])$/.test(v.src)).slice(0, 4)
           .map(v => Object.assign({ src: v.src, t: v.t ? 1 : 0 }, Array.isArray(v.logo) && v.logo.length === 3 && v.logo.every(n => typeof n === 'number' && n >= 0 && n <= 1) ? { logo: v.logo } : {})) };
       if (!it.name) fail('חסר שם לפריט');
       if (i.price === '' || i.price == null || !(price >= 0 && price <= 100000)) fail('חסר מחיר תקין');
@@ -118,10 +121,23 @@ function core(store, q) {
         if (v && !okImg(v)) fail('התמונה של ' + c.n + ' לא תקינה');
         if (v) { pics[c.n] = v; c.p = 1; }
       });
+      // תמונות זווית שמורות בגיליון (מייבוא מאדיב או מהעלאה)
+      const vd = i.viewData || {};
+      it.views = it.views.filter(v => {
+        if (!v.src.startsWith('cell:')) return true;
+        const k = v.src.slice(5), d = vd[k] === undefined ? old['__v' + k] || '' : String(vd[k] || '');
+        if (d && !okView(d)) fail('תמונת הזווית לא תקינה');
+        if (d) pics['__v' + k] = d;
+        return !!d;
+      });
       store.putItem(it, pics);
       return it;
     }
     case 'delItem': store.delItem(q.id); return {};
+    case 'moveItem': store.moveItem(String(q.id), q.dir < 0 ? -1 : 1); return {};
+    case 'adivList': return store.adivList();
+    case 'adivProduct': return store.adivProduct(String(Math.floor(Number(q.id)) || ''));
+    case 'adivImg': return store.adivImg(String(q.url || ''));
     case 'saveSettings': {
       const n = q.settings || {}, link = String(n.payLink || '').trim();
       if (link && !/^https:\/\/[^\s"'<>]+$/.test(link)) fail('קישור התשלום צריך להתחיל ב־https://');
@@ -145,8 +161,8 @@ function core(store, q) {
 
 // ----- אחסון ב-Google Sheets. הסקריפט חייב להיות מחובר לגיליון (תוספים > Apps Script) -----
 const ORDER_HEAD = ['מספר', 'תאריך', 'שם', 'טלפון', 'פירוט', 'סכום', 'סטטוס', 'הערה', 'נתונים (לא לערוך)', 'כיתה'];
-const ITEM_HEAD = ['מזהה', 'שם', 'מחיר', 'נתונים (לא לערוך)', 'תמונה'].concat(Array.from({ length: 30 }, (_, k) => 'תמונת צבע ' + (k + 1)));
-const READ_ONLY = ['pics', 'mine'];
+const ITEM_HEAD = ['מזהה', 'שם', 'מחיר', 'נתונים (לא לערוך)', 'תמונה'].concat(Array.from({ length: 30 }, (_, k) => 'תמונת צבע ' + (k + 1))).concat(['זווית 1', 'זווית 2', 'זווית 3', 'זווית 4']);
+const READ_ONLY = ['pics', 'mine', 'adivList', 'adivProduct', 'adivImg'];
 function cfg_() {
   const sh = sheet_('הגדרות', ['לוגו (לא לערוך)']);
   return sh.getRange(2, 1);
@@ -192,16 +208,27 @@ function store_() {
     settings: () => JSON.parse(p.getProperty('settings') || '{"title":"הזמנת חולצות","intro":"","payLink":"","payPhone":"","open":true,"deadline":""}'),
     setSettings: o => p.setProperty('settings', JSON.stringify(o)),
     items: () => rows_(I(), 5).filter(r => r[3]).map(r => Object.assign(JSON.parse(r[3]), { img: String(r[4] || '') })),
-    putItem: (i, pics) => put_(I(), 35, i.id, [i.id, i.name, String(i.price), JSON.stringify(Object.assign({}, i, { img: '' })), i.img]
-      .concat(Array.from({ length: 30 }, (_, k) => (i.colors[k] && pics[i.colors[k].n]) || ''))),
+    putItem: (i, pics) => put_(I(), 39, i.id, [i.id, i.name, String(i.price), JSON.stringify(Object.assign({}, i, { img: '' })), i.img]
+      .concat(Array.from({ length: 30 }, (_, k) => (i.colors[k] && pics[i.colors[k].n]) || ''))
+      .concat([0, 1, 2, 3].map(k => pics['__v' + k] || ''))),
     pics: id => {
       const sh = I(), k = rows_(sh, 4).findIndex(r => String(r[0]) === id), out = {};
       if (k < 0) return out;
-      const r = sh.getRange(k + 2, 1, 1, 35).getValues()[0];
+      const r = sh.getRange(k + 2, 1, 1, 39).getValues()[0];
       JSON.parse(r[3]).colors.forEach((c, j) => { if (r[5 + j]) out[c.n] = String(r[5 + j]); });
+      [0, 1, 2, 3].forEach(j => { if (r[35 + j]) out['__v' + j] = String(r[35 + j]); });
       return out;
     },
     delItem: id => del_(I(), id),
+    moveItem: (id, dir) => {
+      const sh = I(), ids = rows_(sh, 1).map(r => String(r[0])), k = ids.indexOf(id), j = k + dir;
+      if (k < 0 || j < 0 || j >= ids.length) return;
+      const a = sh.getRange(k + 2, 1, 1, 39), b = sh.getRange(j + 2, 1, 1, 39), va = a.getValues(), vb = b.getValues();
+      a.setValues(vb); b.setValues(va);
+    },
+    adivList: () => adivList_(),
+    adivProduct: id => adivProduct_(id),
+    adivImg: url => adivImg_(url),
     orders: () => rows_(O(), 9).filter(r => r[8]).map(r => JSON.parse(r[8])),
     putOrder: o => put_(O(), 10, o.id, [String(o.id), Utilities.formatDate(new Date(o.at), 'Asia/Jerusalem', 'dd/MM/yyyy HH:mm'), o.name, o.phone,
       o.lines.map(l => [l.name, l.color, l.size].filter(Boolean).join(' ') + ' x' + l.qty).join(', '), String(o.total), STATUS_HE[o.status], o.note, JSON.stringify(o), o.cls || '']),
@@ -243,3 +270,66 @@ function doPost(e) {
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 function doGet() { return ContentService.createTextOutput('השרת עובד'); }
+
+// ----- ייבוא מהקטלוג של אדיב -----
+function adivGet_(path) {
+  const r = UrlFetchApp.fetch('https://adiv.biz' + path, { muteHttpExceptions: true, followRedirects: true, headers: { 'User-Agent': 'Mozilla/5.0' } });
+  if (r.getResponseCode() !== 200) fail('האתר של אדיב לא ענה. נסו שוב');
+  return r.getContentText();
+}
+function txt_(h) {
+  return String(h).replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"')
+    .replace(/&#0?39;|&apos;/g, "'").replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
+}
+function abs_(u) { u = String(u).replace(/&amp;/g, '&'); return /^https?:/.test(u) ? u.replace(/^http:/, 'https:') : 'https://adiv.biz' + (u[0] === '/' ? '' : '/') + u; }
+function adivList_() {
+  const h = adivGet_('/category/1'), cats = [], seen = {};
+  let cur = null;
+  const re = /<h2[^>]*>([\s\S]*?)<\/h2>|<a[^>]+href="(?:https?:\/\/adiv\.biz)?\/product\/(\d+)[^"]*"[^>]*>([\s\S]*?)<\/a>/gi;
+  let m;
+  while ((m = re.exec(h))) {
+    if (m[1] !== undefined) { cur = { cat: txt_(m[1]), products: [] }; cats.push(cur); continue; }
+    if (!cur) { cur = { cat: 'ביגוד', products: [] }; cats.push(cur); }
+    const t = txt_(m[3]), pm = t.match(/(\d+(?:\.\d+)?)\s*₪/), img = (m[3].match(/<img[^>]+src="([^"]+)"/i) || [])[1];
+    const name = t.replace(/תמונה ללא תיאור|חיסול מלאי|מלאי מוגבל!?|אין אפשרות הדפסה|כולל מע"מ|\d+(?:\.\d+)?\s*₪/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!name || cur.products.some(p => p.id === m[2])) continue;
+    cur.products.push({ id: m[2], name: name.slice(0, 80), price: pm ? Number(pm[1]) : '', img: img ? abs_(img) : '' });
+    seen[m[2]] = 1;
+  }
+  const out = cats.filter(c => c.products.length);
+  if (!out.length) fail('לא הצלחתי לקרוא את הקטלוג של אדיב. אפשר להדביק קישור למוצר');
+  return out;
+}
+function adivProduct_(id) {
+  if (!/^\d{1,7}$/.test(id)) fail('מספר מוצר לא תקין');
+  const h = adivGet_('/product/' + id + '?productId=' + id);
+  const name = txt_((h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || '').slice(0, 80);
+  if (!name) fail('לא הצלחתי לקרוא את המוצר הזה באדיב');
+  const pm = txt_(h).match(/₪\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*₪/), price = pm ? Number(pm[1] || pm[2]) : '';
+  const images = [];
+  (h.match(/(?:https?:\/\/adiv\.biz)?\/storage\/processed\/[^"'\s()<>]*thumb1500[^"'\s()<>]*\.(?:jpe?g|png|webp)/gi) || []).forEach(u => { u = abs_(u); if (images.indexOf(u) < 0) images.push(u); });
+  let sizes = [], colors = [];
+  const tables = h.match(/<table[\s\S]*?<\/table>/gi) || [];
+  const t = tables.find(x => /צבע/.test(txt_(x)));
+  if (t) {
+    const rows = t.match(/<tr[\s\S]*?<\/tr>/gi) || [];
+    const cells = r => r.match(/<t[hd][^>]*>[\s\S]*?<\/t[hd]>/gi) || [];
+    if (rows.length) sizes = cells(rows[0]).slice(1).map(c => txt_(c).replace(/\?/g, '').trim()).filter(Boolean);
+    rows.slice(1).forEach(r => {
+      const c = cells(r)[0]; if (!c) return;
+      const n = txt_(c).replace(/^\d+\.\s*/, '').trim(); if (!n || colors.some(x => x.n === n)) return;
+      let hx = (c.match(/#([0-9a-f]{6})\b/i) || [])[0];
+      const rgb = c.match(/rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+      if (!hx && rgb) hx = '#' + [1, 2, 3].map(k => ('0' + Number(rgb[k]).toString(16)).slice(-2)).join('');
+      colors.push({ n: n.slice(0, 30), h: COLOR_HEX[n] || (hx || '#888888').toLowerCase() });
+    });
+  }
+  return { id: id, src: 'https://adiv.biz/product/' + id, name: name, price: price, sizes: sizes, colors: colors.slice(0, 30), images: images.slice(0, 12) };
+}
+function adivImg_(url) {
+  if (!/^https:\/\/adiv\.biz\/storage\/[\w\/.\-]+\.(jpe?g|png|webp)$/i.test(url)) fail('כתובת תמונה לא תקינה');
+  const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) fail('לא הצלחתי להוריד את התמונה');
+  const b = r.getBlob();
+  return { data: 'data:' + (b.getContentType() || 'image/jpeg') + ';base64,' + Utilities.base64Encode(b.getBytes()) };
+}
