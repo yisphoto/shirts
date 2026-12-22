@@ -273,8 +273,10 @@ function doGet() { return ContentService.createTextOutput('השרת עובד'); 
 
 // ----- ייבוא מהקטלוג של אדיב -----
 function adivGet_(path) {
-  const r = UrlFetchApp.fetch('https://adiv.biz' + path, { muteHttpExceptions: true, followRedirects: true, headers: { 'User-Agent': 'Mozilla/5.0' } });
-  if (r.getResponseCode() !== 200) fail('האתר של אדיב לא ענה. נסו שוב');
+  let r;
+  try { r = UrlFetchApp.fetch('https://adiv.biz' + path, { muteHttpExceptions: true, followRedirects: true, headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36', 'Accept': 'text/html,application/xhtml+xml', 'Accept-Language': 'he-IL,he;q=0.9' } }); }
+  catch (e) { fail('אין גישה לאתר של אדיב (' + String(e.message || e).slice(0, 80) + ')'); }
+  if (r.getResponseCode() !== 200) fail('האתר של אדיב חסם את הבקשה (קוד ' + r.getResponseCode() + ')');
   return r.getContentText();
 }
 function txt_(h) {
@@ -332,4 +334,12 @@ function adivImg_(url) {
   if (r.getResponseCode() !== 200) fail('לא הצלחתי להוריד את התמונה');
   const b = r.getBlob();
   return { data: 'data:' + (b.getContentType() || 'image/jpeg') + ';base64,' + Utilities.base64Encode(b.getBytes()) };
+}
+
+// בדיקה: להפעיל מהעורך (בחירת testAdiv ואז הפעלה) ולראות את התוצאה ביומן הביצוע
+function testAdiv() {
+  ['/category/1', '/product/28', '/storage/processed/1/v2/product/thumb1500_wtrmrkV5_optmzr/72/727df0bbefc461df.jpg'].forEach(p => {
+    try { const r = UrlFetchApp.fetch('https://adiv.biz' + p, { muteHttpExceptions: true, followRedirects: true }); console.log(p + ' -> ' + r.getResponseCode() + ', ' + r.getContentText().length + ' תווים, ' + (r.getContentText().match(/\/product\/\d+/g) || []).length + ' קישורים למוצרים'); }
+    catch (e) { console.log(p + ' -> שגיאה: ' + e.message); }
+  });
 }
