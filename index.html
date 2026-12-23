@@ -54,7 +54,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:9px 4px
 <div id="app"><div class="w pad">טוען…</div></div>
 <div id="toast" role="status"></div>
 <script src="config.js?v=2"></script>
-<script src="core.js?v=7"></script>
+<script src="core.js?v=8"></script>
 <script>
 {
 const $=s=>document.querySelector(s),app=$('#app');
@@ -73,10 +73,10 @@ const CLS=typeof CLASSES!=='undefined'?CLASSES:["כיתת הרב עמיחי", "�
 /* demo data */
 const pick=(...n)=>COLORS.filter(c=>n.includes(c[0])).map(c=>({n:c[0],h:c[1]}));
 function demoStore(){
-  const d=LS.get('demo7',null)||{next:104,settings:{title:'הזמנת חולצות',intro:'בוחרים בגד, צבע ומידה, ומשלמים בביט.',payLink:'',payPhone:'050-555-0100',open:true,deadline:''},
+  const d=LS.get('demo8',null)||{next:104,settings:{title:'הזמנת חולצות',intro:'בוחרים בגד, צבע ומידה, ומשלמים בביט.',payLink:'',payPhone:'050-555-0100',open:true,deadline:''},
     items:[],
     orders:[[101,'דוגמה א','0505550101','paid',[['x','חולצת טריקו קצרה 160 גרם','שחור','L',2,22]]],[102,'דוגמה ב','0505550102','claimed',[['y',"קפוצ'ון פרימיום עם כובע וכיס",'אפור אמריקאי','M',1,57]]],[103,'דוגמה ג','0505550103','pending',[['x','חולצת טריקו קצרה 160 גרם','אדום','S',1,22],['z','מכנס טרנינג ארוך','שחור','M',1,50]]]].map(([id,name,phone,status,l])=>{const lines=l.map(([item,name,color,size,qty,price])=>({item,name,color,size,qty,price}));return{id,rid:'demo'+id,token:'demo'+id,at:new Date().toISOString(),name,phone,note:'',status,lines,total:lines.reduce((t,x)=>t+x.qty*x.price,0)}})};
-  const save=()=>{try{LS.set('demo7',d)}catch{}},put=(a,o)=>{const k=a.findIndex(x=>x.id===o.id);k<0?a.push(o):a[k]=o;save()},cp=x=>JSON.parse(JSON.stringify(x));
+  const save=()=>{try{LS.set('demo8',d)}catch{}},put=(a,o)=>{const k=a.findIndex(x=>x.id===o.id);k<0?a.push(o):a[k]=o;save()},cp=x=>JSON.parse(JSON.stringify(x));
   const now=new Date();
   return{moveItem:(id,dir)=>{const k=d.items.findIndex(i=>i.id===id),j=k+dir;if(k<0||j<0||j>=d.items.length)return;[d.items[k],d.items[j]]=[d.items[j],d.items[k]];save()},adivList:()=>fail('הייבוא מאדיב עובד רק באתר האמיתי. כאן זו הדגמה'),adivProduct:()=>fail('הייבוא מאדיב עובד רק באתר האמיתי'),adivImg:()=>fail('הייבוא מאדיב עובד רק באתר האמיתי'),flag:k=>!!d['f_'+k],setFlag:k=>{d['f_'+k]=1;save()},logo:()=>cp(d.logo||{img:'',pos:'center'}),setLogo:l=>{d.logo=l;save()},settings:()=>cp(d.settings),setSettings:o=>{d.settings=o;save()},items:()=>cp(d.items),putItem:(i,p)=>{(d.pics??={})[i.id]=p;put(d.items,i)},pics:id=>cp(d.pics?.[id]||{}),delItem:id=>{delete d.pics?.[id];d.items=d.items.filter(i=>i.id!==id);save()},orders:()=>cp(d.orders),putOrder:o=>put(d.orders,o),delOrder:id=>{d.orders=d.orders.filter(o=>o.id!==id);save()},nextId:()=>{const n=d.next++;save();return n},uuid:uid,now:()=>new Date().toISOString(),today:()=>[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-'),checkPassword:p=>p==='1234',newSession:()=>'demo',validSession:s=>s==='demo',dropSession(){}};
 }
